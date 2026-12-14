@@ -154,14 +154,17 @@ export function App() {
       const isSnippingTool = (e.key === 's' || e.key === 'S') && (e.metaKey || e.ctrlKey) && e.shiftKey;
       const isMacScreenshot = (e.metaKey && e.shiftKey && (e.key === '3' || e.key === '4' || e.key === '5'));
       const isWinClipboard = (e.key === 'v' || e.key === 'V') && e.metaKey;
+      const isWinOrMetaKey = e.key === 'Meta' || e.key === 'OS' || e.code === 'MetaLeft' || e.code === 'MetaRight';
 
-      if (isPrintScreen || isSnippingTool || isMacScreenshot || isWinClipboard) {
+      if (isPrintScreen || isSnippingTool || isMacScreenshot || isWinClipboard || isWinOrMetaKey) {
         e.preventDefault();
         logCheat(
           'screenshot',
-          isWinClipboard ? 'เปิดประวัติคลิปบอร์ด (Win + V)' : 'บันทึกภาพหน้าจอ (Screenshot)',
+          isWinClipboard ? 'เปิดประวัติคลิปบอร์ด (Win + V)' : isWinOrMetaKey ? 'กดปุ่ม Windows / คีย์ลัดระบบ' : 'บันทึกภาพหน้าจอ (Screenshot)',
           isWinClipboard
             ? 'กดคีย์ลัด Win + V เพื่อเปิดดูประวัติคลิปบอร์ด'
+            : isWinOrMetaKey
+            ? 'ตรวจพบการกดปุ่ม Windows (อาจใช้เปิด Win+V, Win+Shift+S หรือสลับหน้าต่าง)'
             : 'ตรวจพบคีย์ลัดจับภาพหน้าจอ (PrintScreen / Snipping Tool / Screenshot shortcut)'
         );
       }
