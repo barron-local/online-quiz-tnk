@@ -5,7 +5,6 @@ import {
   RefreshCw, 
   Download, 
   ArrowLeft, 
-  BarChart3, 
   Users, 
   Award,
   TrendingDown,
@@ -86,9 +85,6 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({ onBack }) =>
     .sort((a, b) => a.student_id.localeCompare(b.student_id, undefined, { numeric: true }));
 
   const totalStudents = filtered.length;
-  const avgScore = totalStudents > 0 
-    ? (filtered.reduce((acc, curr) => acc + curr.total_score, 0) / totalStudents).toFixed(1)
-    : '0';
   const maxScore = totalStudents > 0
     ? Math.max(...filtered.map(s => s.total_score))
     : 0;
@@ -251,8 +247,8 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({ onBack }) =>
 
       {/* Metrics Row - Balanced Notion Cards Grid */}
       <div className="teacher-metrics-grid">
-        <div style={{ border: '1px solid #e9e9e7', borderRadius: '4px', padding: '10px 12px', background: '#fafafa' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '5px', color: '#787774', fontSize: '11px', marginBottom: '4px', whiteSpace: 'nowrap' }}>
+        <div style={{ border: '1px solid #e9e9e7', borderRadius: '4px', padding: '10px 12px', background: '#fafafa', textAlign: 'center' }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '5px', color: '#787774', fontSize: '11px', marginBottom: '4px', whiteSpace: 'nowrap' }}>
             <Users size={13} style={{ flexShrink: 0 }} />
             <span>ส่งแล้ว</span>
           </div>
@@ -261,18 +257,8 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({ onBack }) =>
           </div>
         </div>
 
-        <div style={{ border: '1px solid #e9e9e7', borderRadius: '4px', padding: '10px 12px', background: '#fafafa' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '5px', color: '#787774', fontSize: '11px', marginBottom: '4px', whiteSpace: 'nowrap' }}>
-            <BarChart3 size={13} style={{ flexShrink: 0 }} />
-            <span>คะแนนเฉลี่ย</span>
-          </div>
-          <div style={{ fontSize: '18px', fontWeight: 700, color: '#2383e2', whiteSpace: 'nowrap' }}>
-            {avgScore} <span style={{ fontSize: '11px', fontWeight: 400, color: '#9b9a97' }}>/ 50</span>
-          </div>
-        </div>
-
-        <div style={{ border: '1px solid #e9e9e7', borderRadius: '4px', padding: '10px 12px', background: '#fafafa' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '5px', color: '#787774', fontSize: '11px', marginBottom: '4px', whiteSpace: 'nowrap' }}>
+        <div style={{ border: '1px solid #e9e9e7', borderRadius: '4px', padding: '10px 12px', background: '#fafafa', textAlign: 'center' }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '5px', color: '#787774', fontSize: '11px', marginBottom: '4px', whiteSpace: 'nowrap' }}>
             <Award size={13} style={{ flexShrink: 0 }} />
             <span>คะแนนสูงสุด</span>
           </div>
@@ -281,8 +267,8 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({ onBack }) =>
           </div>
         </div>
 
-        <div style={{ border: '1px solid #e9e9e7', borderRadius: '4px', padding: '10px 12px', background: '#fafafa' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '5px', color: '#787774', fontSize: '11px', marginBottom: '4px', whiteSpace: 'nowrap' }}>
+        <div style={{ border: '1px solid #e9e9e7', borderRadius: '4px', padding: '10px 12px', background: '#fafafa', textAlign: 'center' }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '5px', color: '#787774', fontSize: '11px', marginBottom: '4px', whiteSpace: 'nowrap' }}>
             <TrendingDown size={13} style={{ flexShrink: 0 }} />
             <span>คะแนนต่ำสุด</span>
           </div>
@@ -291,8 +277,8 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({ onBack }) =>
           </div>
         </div>
 
-        <div style={{ border: `1px solid ${suspiciousCount > 0 ? '#fecaca' : '#e9e9e7'}`, borderRadius: '4px', padding: '10px 12px', background: suspiciousCount > 0 ? '#fff5f5' : '#fafafa' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '5px', color: suspiciousCount > 0 ? '#b91c1c' : '#787774', fontSize: '11px', marginBottom: '4px', whiteSpace: 'nowrap' }}>
+        <div style={{ border: `1px solid ${suspiciousCount > 0 ? '#fecaca' : '#e9e9e7'}`, borderRadius: '4px', padding: '10px 12px', background: suspiciousCount > 0 ? '#fff5f5' : '#fafafa', textAlign: 'center' }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '5px', color: suspiciousCount > 0 ? '#b91c1c' : '#787774', fontSize: '11px', marginBottom: '4px', whiteSpace: 'nowrap' }}>
             <AlertTriangle size={13} style={{ flexShrink: 0 }} />
             <span>ตรวจพบทุจริต</span>
           </div>

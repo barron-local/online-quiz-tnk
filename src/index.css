@@ -374,21 +374,15 @@ body {
   padding: 24px;
 }
 
-/* Teacher Metrics Grid - 5 Columns Balanced */
+/* Teacher Metrics Grid - 4 Columns Balanced */
 .teacher-metrics-grid {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 8px;
   margin-bottom: 24px;
 }
 
-@media (max-width: 860px) {
-  .teacher-metrics-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-}
-
-@media (max-width: 520px) {
+@media (max-width: 720px) {
   .teacher-metrics-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
