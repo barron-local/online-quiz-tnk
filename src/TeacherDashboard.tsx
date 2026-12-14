@@ -120,7 +120,7 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({ onBack }) =>
   const exportToCSV = () => {
     if (filtered.length === 0) return;
     const headers = [
-      'ลำดับ', 'วันที่ส่ง', 'เวลาที่ใช้', 'ชื่อ-นามสกุล', 'รหัสนักศึกษา', 'ระดับชั้น', 'กลุ่มเรียน',
+      'ลำดับ', 'วันที่ส่ง', 'เวลาที่ใช้', 'รหัสนักศึกษา', 'ชื่อ-นามสกุล', 'ระดับชั้น', 'กลุ่มเรียน',
       'คะแนนรวม (50)', 'ร้อยละ (%)', 'ข้อถูก', 'ข้อผิด',
       'จำนวนครั้งที่ตรวจพบทุจริต', 'บันทึกพฤติกรรมทุจริต',
       'หน่วยที่ 1', 'หน่วยที่ 2', 'หน่วยที่ 3', 'หน่วยที่ 4', 'หน่วยที่ 5'
@@ -130,8 +130,8 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({ onBack }) =>
       idx + 1,
       item.created_at,
       `"${formatDuration(item.duration_seconds)}"`,
-      `"${item.full_name}"`,
       `"${item.student_id}"`,
+      `"${item.full_name}"`,
       `"${item.grade_level}"`,
       `"${item.room}"`,
       item.total_score,
