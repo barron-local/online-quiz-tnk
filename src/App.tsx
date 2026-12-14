@@ -47,6 +47,7 @@ export function App() {
     last_name: string;
     level?: string;
     group?: string;
+    student_number?: number;
     status?: string;
   }
   const [studentDirectory, setStudentDirectory] = useState<DirectoryStudent[]>(studentsFallback);
@@ -598,9 +599,16 @@ export function App() {
                                 const nextRoom = standardRooms.includes(groupLabel) ? groupLabel : (groupLabel ? 'other' : student.room);
                                 if (nextRoom === 'other') setCustomRoom(s.group || '');
 
+                                let autoStudentId = '';
+                                if (normalizedLevel === 'ปวส. 1' && s.student_number !== undefined && s.student_number !== null) {
+                                  const paddedNum = String(Math.round(Number(s.student_number))).padStart(4, '0');
+                                  autoStudentId = `6931901${paddedNum}`;
+                                }
+
                                 setStudent((prev) => ({
                                   ...prev,
                                   fullName: `${cleanFirst} ${s.last_name}`.trim(),
+                                  studentId: autoStudentId || prev.studentId,
                                   gradeLevel: nextGrade,
                                   room: nextRoom,
                                 }));
