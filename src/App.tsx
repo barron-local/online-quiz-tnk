@@ -38,6 +38,7 @@ export function App() {
   });
   const [customGrade, setCustomGrade] = useState('');
   const [customRoom, setCustomRoom] = useState('');
+  const [titlePrefix, setTitlePrefix] = useState('นาย');
 
   const [studentIdError, setStudentIdError] = useState<string | null>(null);
   const studentIdErrorTimeoutRef = useRef<NodeJS.Timeout | null>(null);
@@ -326,7 +327,11 @@ export function App() {
     }
     setQuizQuestions(prepared);
 
-    setStudent(prev => ({ ...prev, gradeLevel: finalGrade, room: finalRoom }));
+    const rawName = student.fullName.trim();
+    const hasPrefix = /^(นาย|นางสาว|นาง)\s*/.test(rawName);
+    const combinedFullName = titlePrefix && !hasPrefix ? `${titlePrefix} ${rawName}` : rawName;
+
+    setStudent(prev => ({ ...prev, fullName: combinedFullName, gradeLevel: finalGrade, room: finalRoom }));
     setTabSwitchCount(0);
     setCheatLogs([]);
     rightClickCountRef.current = 0;
@@ -493,7 +498,18 @@ export function App() {
                   <User size={14} />
                   <span>ชื่อ - นามสกุล</span>
                 </div>
-                <div className="notion-property-value">
+                <div className="notion-property-value" style={{ display: 'flex', gap: '8px' }}>
+                  <select
+                    className="notion-text-input"
+                    style={{ width: 'auto', minWidth: '95px', flexShrink: 0 }}
+                    value={titlePrefix}
+                    onChange={(e) => setTitlePrefix(e.target.value)}
+                  >
+                    <option value="นาย">นาย</option>
+                    <option value="นางสาว">นางสาว</option>
+                    <option value="นาง">นาง</option>
+                    <option value="">ไม่ระบุ</option>
+                  </select>
                   <input
                     type="text"
                     className="notion-text-input"
