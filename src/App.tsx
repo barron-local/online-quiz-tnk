@@ -38,7 +38,7 @@ export function App() {
   });
   const [customGrade, setCustomGrade] = useState('');
   const [customRoom, setCustomRoom] = useState('');
-  const [titlePrefix, setTitlePrefix] = useState('นาย');
+  const [titlePrefix, setTitlePrefix] = useState('');
 
   const [studentIdError, setStudentIdError] = useState<string | null>(null);
   const studentIdErrorTimeoutRef = useRef<NodeJS.Timeout | null>(null);
@@ -503,10 +503,12 @@ export function App() {
                 <div className="notion-property-value" style={{ display: 'flex', gap: '8px' }}>
                   <select
                     className="notion-text-input"
-                    style={{ width: 'auto', minWidth: '95px', flexShrink: 0 }}
+                    style={{ width: 'auto', minWidth: '105px', flexShrink: 0, color: titlePrefix ? undefined : '#9b9a97' }}
                     value={titlePrefix}
                     onChange={(e) => setTitlePrefix(e.target.value)}
+                    required
                   >
+                    <option value="" disabled>คำนำหน้า</option>
                     <option value="นาย">นาย</option>
                     <option value="นางสาว">นางสาว</option>
                     <option value="นาง">นาง</option>
