@@ -86,7 +86,6 @@ export function App() {
   const stepRef = useRef(step);
   stepRef.current = step;
 
-  const [isSplitScreen, setIsSplitScreen] = useState(false);
   const [isFullscreenExited, setIsFullscreenExited] = useState(false);
 
   // Debounce ref ป้องกันการนับเบิ้ล (เช่น visibilitychange + blur ยิงพร้อมกันตอนสลับแท็บ)
@@ -216,26 +215,7 @@ export function App() {
       }
     };
 
-    // 5. ตรวจจับการย่อขนาดหรือแบ่งครึ่งหน้าจอ (Split-Screen) เฉพาะบนคอมพิวเตอร์ ตั้งแต่หน้าลงทะเบียนและหน้าทำข้อสอบ
-    const checkWindowSize = () => {
-      if (stepRef.current !== 'register' && stepRef.current !== 'quiz') {
-        setIsSplitScreen(false);
-        return;
-      }
-      const isDesktop = window.screen.availWidth >= 1024;
-      // ใช้ outerWidth แทน innerWidth เพื่อไม่ให้การซูมหน้าจอ (Ctrl + Scroll) ทำให้ค่าเพี้ยนเป็น Split-Screen
-      if (isDesktop && window.outerWidth < window.screen.availWidth * 0.75) {
-        setIsSplitScreen(true);
-        if (stepRef.current === 'quiz') {
-          logCheat('blur', 'ย่อขนาดหรือแบ่งหน้าจอ (Split-Screen)', 'ตรวจพบการย่อขนาดหน้าต่างข้อสอบให้แคบกว่าปกติ (อาจเปิด 2 หน้าจอ)');
-        }
-      } else {
-        setIsSplitScreen(false);
-      }
-    };
-    checkWindowSize();
-
-    // 6. ตรวจจับการออกจากโหมดเต็มจอ (Fullscreen) ระหว่างทำข้อสอบ
+    // 5. ตรวจจับการออกจากโหมดเต็มจอ (Fullscreen) ระหว่างทำข้อสอบ
     const handleFullscreenChange = () => {
       if (stepRef.current !== 'quiz') {
         setIsFullscreenExited(false);
@@ -254,7 +234,6 @@ export function App() {
     window.addEventListener('keydown', handleKeyDown);
     window.addEventListener('keyup', handleKeyUp);
     document.addEventListener('contextmenu', handleContextMenu);
-    window.addEventListener('resize', checkWindowSize);
     document.addEventListener('fullscreenchange', handleFullscreenChange);
 
     return () => {
@@ -263,7 +242,6 @@ export function App() {
       window.removeEventListener('keydown', handleKeyDown);
       window.removeEventListener('keyup', handleKeyUp);
       document.removeEventListener('contextmenu', handleContextMenu);
-      window.removeEventListener('resize', checkWindowSize);
       document.removeEventListener('fullscreenchange', handleFullscreenChange);
     };
   }, []);
@@ -1010,34 +988,6 @@ export function App() {
             >
               กลับเข้าสู่โหมดเต็มจอเพื่อทำข้อสอบต่อ
             </button>
-          </div>
-        </div>
-      )}
-
-      {/* SPLIT-SCREEN BLOCKING OVERLAY (Desktop only, skip on /teacher login) */}
-      {(step === 'register' || step === 'quiz') && !showTeacherLogin && isSplitScreen && (
-        <div className="notion-overlay" style={{ zIndex: 9998, backdropFilter: 'blur(8px)' }}>
-          <div className="notion-modal" style={{ maxWidth: '420px', padding: '24px', textAlign: 'center' }}>
-            <div style={{
-              width: '40px',
-              height: '40px',
-              borderRadius: '8px',
-              background: '#fef2f2',
-              border: '1px solid #fecaca',
-              display: 'inline-flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              color: '#dc2626',
-              marginBottom: '12px'
-            }}>
-              <AlertTriangle size={20} />
-            </div>
-            <h3 style={{ fontSize: '16px', fontWeight: 600, color: '#37352f', marginBottom: '8px' }}>
-              กรุณาขยายหน้าต่างข้อสอบให้เต็มหน้าจอ
-            </h3>
-            <p style={{ fontSize: '13px', color: '#787774', lineHeight: 1.6 }}>
-              ระบบไม่อนุญาตให้ย่อขนาดหรือแบ่งครึ่งหน้าจอ (Split-Screen) ระหว่างทำแบบทดสอบ กรุณาขยายหน้าต่างเบราว์เซอร์ให้กว้างขึ้นเพื่อทำข้อสอบต่อ
-            </p>
           </div>
         </div>
       )}
