@@ -540,8 +540,32 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({ onBack }) =>
                 </span>
               </div>
               
-              <div style={{ fontSize: '12px', color: '#475569', marginTop: '6px', lineHeight: 1.5 }}>
-                <strong>บันทึกเหตุการณ์:</strong> {selectedStudent.cheat_log || 'ปกติ (ไม่มีพฤติกรรมน่าสงสัย)'}
+              <div style={{ fontSize: '12px', color: '#475569', marginTop: '8px' }}>
+                <div style={{ fontWeight: 600, marginBottom: '6px' }}>บันทึกเหตุการณ์:</div>
+                {(selectedStudent.tab_switch_count || 0) === 0 || !selectedStudent.cheat_log ? (
+                  <div>ปกติ (ไม่มีพฤติกรรมน่าสงสัย)</div>
+                ) : (
+                  <div style={{ maxHeight: '160px', overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: '4px', paddingRight: '4px' }}>
+                    {selectedStudent.cheat_log.split(' | ').map((entry, idx) => {
+                      const match = entry.match(/^\[([^\]]+)\]\s*\[([^\]]+)\]\s*(.*)$/);
+                      if (!match) {
+                        return (
+                          <div key={idx} style={{ background: '#ffffff', border: '1px solid #fee2e2', borderRadius: '4px', padding: '6px 8px', fontSize: '12px' }}>
+                            {entry}
+                          </div>
+                        );
+                      }
+                      const [, time, category, desc] = match;
+                      return (
+                        <div key={idx} style={{ background: '#ffffff', border: '1px solid #fee2e2', borderRadius: '4px', padding: '6px 8px', display: 'flex', alignItems: 'flex-start', gap: '8px', lineHeight: 1.4 }}>
+                          <span style={{ color: '#9b9a97', fontFamily: 'monospace', fontSize: '11px', flexShrink: 0, marginTop: '1px' }}>{time}</span>
+                          <span style={{ background: '#fef2f2', color: '#b91c1c', border: '1px solid #fecaca', borderRadius: '3px', padding: '1px 6px', fontSize: '11px', fontWeight: 600, flexShrink: 0 }}>{category}</span>
+                          <span style={{ color: '#37352f', fontSize: '12px' }}>{desc}</span>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
               </div>
             </div>
 
