@@ -999,8 +999,8 @@ export function App() {
         </div>
       )}
 
-      {/* SPLIT-SCREEN BLOCKING OVERLAY (Desktop only) */}
-      {(step === 'register' || step === 'quiz') && isSplitScreen && (
+      {/* SPLIT-SCREEN BLOCKING OVERLAY (Desktop only, skip on /teacher login) */}
+      {(step === 'register' || step === 'quiz') && !showTeacherLogin && isSplitScreen && (
         <div className="notion-overlay" style={{ zIndex: 9998, backdropFilter: 'blur(8px)' }}>
           <div className="notion-modal" style={{ maxWidth: '420px', padding: '24px', textAlign: 'center' }}>
             <div style={{
