@@ -78,8 +78,9 @@ export function App() {
     graceCount?: number;
   } | null>(null);
 
-  // สถิติการคลิกขวา (ให้สิทธิ์กดพลาดได้ 2 ครั้งแรกโดยไม่ถูกส่งรายงานเป็นทุจริต)
+  // สถิติการคลิกขวาและออกจากโหมดเต็มจอ (ให้สิทธิ์กดพลาดได้ 2 ครั้งแรกโดยไม่ถูกส่งรายงานเป็นทุจริต)
   const rightClickCountRef = useRef(0);
+  const fullscreenExitCountRef = useRef(0);
 
   // ใช้ Ref ป้องกัน State Stale ระหว่าง Event Listeners
   const stepRef = useRef(step);
@@ -114,6 +115,21 @@ export function App() {
           description: 'ระบบไม่อนุญาตให้ใช้เมาส์ขวาบนหน้าต่างข้อสอบ',
           isGrace: true,
           graceCount: rightClickCountRef.current
+        });
+        return;
+      }
+    }
+
+    // สำหรับกรณีออกจากโหมดเต็มจอ: ครั้งที่ 1 และ 2 จะเตือนแบบ Grace Warning (ยังไม่ส่งรายงานครู / ยังไม่นับสถิติโกง)
+    if (category === 'fullscreen') {
+      fullscreenExitCountRef.current += 1;
+      if (fullscreenExitCountRef.current <= 2) {
+        setShowCheatWarning({
+          category,
+          title: 'แจ้งเตือน: กรุณาทำข้อสอบในโหมดเต็มจอ',
+          description: 'ระบบไม่อนุญาตให้ออกจากโหมดเต็มจอระหว่างทำแบบทดสอบ',
+          isGrace: true,
+          graceCount: fullscreenExitCountRef.current
         });
         return;
       }
@@ -321,6 +337,8 @@ export function App() {
     setStudent(prev => ({ ...prev, gradeLevel: finalGrade, room: finalRoom }));
     setTabSwitchCount(0);
     setCheatLogs([]);
+    rightClickCountRef.current = 0;
+    fullscreenExitCountRef.current = 0;
     quizStartTimeRef.current = Date.now();
     questionTimesRef.current = {};
     questionEnteredAtRef.current = Date.now();
