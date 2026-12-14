@@ -493,18 +493,21 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({ onBack }) =>
               <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '13px' }}>
                 <thead>
                   <tr style={{ background: '#fbfbfa', borderBottom: '1px solid #e9e9e7', color: '#787774' }}>
-                    <th style={{ padding: '8px 12px', textAlign: 'center', fontWeight: 500, width: '25%' }}>ข้อที่</th>
-                    <th style={{ padding: '8px 12px', textAlign: 'center', fontWeight: 500, width: '25%' }}>คำตอบที่เลือก</th>
-                    <th style={{ padding: '8px 12px', textAlign: 'center', fontWeight: 500, width: '25%' }}>ผลการตรวจ</th>
-                    <th style={{ padding: '8px 12px', textAlign: 'center', fontWeight: 500, width: '25%' }}>คะแนน</th>
+                    <th style={{ padding: '8px 12px', textAlign: 'center', fontWeight: 500, width: '18%' }}>ข้อที่</th>
+                    <th style={{ padding: '8px 12px', textAlign: 'center', fontWeight: 500, width: '18%' }}>คำตอบที่เลือก</th>
+                    <th style={{ padding: '8px 12px', textAlign: 'center', fontWeight: 500, width: '24%' }}>ผลการตรวจ</th>
+                    <th style={{ padding: '8px 12px', textAlign: 'center', fontWeight: 500, width: '20%' }}>เวลาที่ใช้</th>
+                    <th style={{ padding: '8px 12px', textAlign: 'center', fontWeight: 500, width: '20%' }}>คะแนน</th>
                   </tr>
                 </thead>
                 <tbody>
                   {selectedStudent.answers_detail.split(', ').map((item, idx) => {
                     const isCorrect = item.includes('(ถูก)');
                     const match = item.match(/ข้อ\s*(\d+):\s*([ก-ง]|-)/);
+                    const timeMatch = item.match(/\[(\d+)s\]/);
                     const qNum = match ? match[1] : (idx + 1);
                     const answer = match ? match[2] : '-';
+                    const qTime = timeMatch ? Number(timeMatch[1]) : null;
 
                     return (
                       <tr 
@@ -518,6 +521,9 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({ onBack }) =>
                         <td style={{ padding: '8px 12px', textAlign: 'center', fontWeight: 600 }}>{answer}</td>
                         <td style={{ padding: '8px 12px', textAlign: 'center', fontWeight: 500, color: isCorrect ? '#16a34a' : '#dc2626' }}>
                           {isCorrect ? 'ถูกต้อง' : 'ไม่ถูกต้อง'}
+                        </td>
+                        <td style={{ padding: '8px 12px', textAlign: 'center', color: '#787774', fontSize: '12px' }}>
+                          {qTime !== null ? formatDuration(qTime) : '-'}
                         </td>
                         <td style={{ padding: '8px 12px', textAlign: 'center', color: isCorrect ? '#16a34a' : '#9b9a97', fontWeight: 600 }}>
                           {isCorrect ? '1 คะแนน' : '0 คะแนน'}

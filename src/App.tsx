@@ -45,6 +45,16 @@ export function App() {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [quizQuestions, setQuizQuestions] = useState(QUESTIONS_DATA);
   const quizStartTimeRef = useRef<number>(Date.now());
+  const questionTimesRef = useRef<Record<number, number>>({});
+  const questionEnteredAtRef = useRef<number>(Date.now());
+
+  const recordCurrentQuestionTime = () => {
+    const q = quizQuestions[currentIndex];
+    if (!q) return;
+    const elapsed = Math.max(0, Math.round((Date.now() - questionEnteredAtRef.current) / 1000));
+    questionTimesRef.current[q.id] = (questionTimesRef.current[q.id] || 0) + elapsed;
+    questionEnteredAtRef.current = Date.now();
+  };
   const [userAnswers, setUserAnswers] = useState<Record<number, 'ก' | 'ข' | 'ค' | 'ง'>>({});
   const [showConfirmModal, setShowConfirmModal] = useState(false);
   const [showGridModal, setShowGridModal] = useState(false);
@@ -265,6 +275,8 @@ export function App() {
     setTabSwitchCount(0);
     setCheatLogs([]);
     quizStartTimeRef.current = Date.now();
+    questionTimesRef.current = {};
+    questionEnteredAtRef.current = Date.now();
     setStep('quiz');
     setCurrentIndex(0);
   };
@@ -284,12 +296,14 @@ export function App() {
 
   const handleNext = () => {
     if (currentIndex < QUESTIONS_DATA.length - 1) {
+      recordCurrentQuestionTime();
       setCurrentIndex((prev) => prev + 1);
     }
   };
 
   const handlePrev = () => {
     if (currentIndex > 0) {
+      recordCurrentQuestionTime();
       setCurrentIndex((prev) => prev - 1);
     }
   };
@@ -298,6 +312,7 @@ export function App() {
   const unansweredCount = QUESTIONS_DATA.length - answeredCount;
 
   const handleConfirmSubmit = async () => {
+    recordCurrentQuestionTime();
     setShowConfirmModal(false);
     setIsSubmitting(true);
 
@@ -323,7 +338,8 @@ export function App() {
         if (q.unit === 4) unitScores.unit4++;
         if (q.unit === 5) unitScores.unit5++;
       }
-      details.push(`ข้อ ${q.id}: ${selected || '-'} (${isCorrect ? 'ถูก' : 'ผิด'})`);
+      const qTime = questionTimesRef.current[q.id] || 0;
+      details.push(`ข้อ ${q.id}: ${selected || '-'} (${isCorrect ? 'ถูก' : 'ผิด'}) [${qTime}s]`);
     });
 
     const wrongTotal = QUESTIONS_DATA.length - correctTotal;
@@ -847,6 +863,7 @@ export function App() {
                       cursor: 'pointer',
                     }}
                     onClick={() => {
+                      recordCurrentQuestionTime();
                       setCurrentIndex(idx);
                       setShowGridModal(false);
                     }}
