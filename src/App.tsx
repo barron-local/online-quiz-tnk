@@ -510,7 +510,6 @@ export function App() {
                     <option value="นาย">นาย</option>
                     <option value="นางสาว">นางสาว</option>
                     <option value="นาง">นาง</option>
-                    <option value="">ไม่ระบุ</option>
                   </select>
                   <input
                     type="text"
