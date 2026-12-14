@@ -162,9 +162,9 @@ export function App() {
           (isWinClipboard || isWinOrMetaKey) ? 'system' : 'screenshot',
           isWinClipboard ? 'เปิดประวัติคลิปบอร์ด (Win + V)' : isWinOrMetaKey ? 'กดปุ่ม Windows / คีย์ลัดระบบ' : 'บันทึกภาพหน้าจอ (Screenshot)',
           isWinClipboard
-            ? 'กดคีย์ลัด Win + V เพื่อเปิดดูประวัติคลิปบอร์ด'
+            ? 'ระบบไม่อนุญาตให้เปิดประวัติคลิปบอร์ด (Win + V) ระหว่างทำแบบทดสอบ'
             : isWinOrMetaKey
-            ? 'ตรวจพบการกดปุ่ม Windows (อาจใช้เปิด Win+V, Win+Shift+S หรือสลับหน้าต่าง)'
+            ? 'ระบบไม่อนุญาตให้กดปุ่ม Windows หรือคีย์ลัดระบบระหว่างทำแบบทดสอบ'
             : 'ตรวจพบคีย์ลัดจับภาพหน้าจอ (PrintScreen / Snipping Tool / Screenshot shortcut)'
         );
       }
