@@ -143,12 +143,6 @@ export function App() {
     // หมายเหตุ: เมื่อผู้ใช้กด Win+Shift+S (Snipping Tool) บน Windows หรือคลิกนอกหน้าต่าง
     // เบราว์เซอร์จะ trigger window.blur ทันที
     const handleWindowBlur = () => {
-      // พยายามล้าง Clipboard ป้องกันแคปเจอร์
-      try {
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText('');
-        }
-      } catch {}
       logCheat('blur', 'ออกจากหน้าต่างข้อสอบ', 'คลิกออกนอกหน้าต่าง สลับโปรแกรม หรือเปิดเครื่องมือจับภาพภายนอก');
     };
 
@@ -163,11 +157,6 @@ export function App() {
 
       if (isPrintScreen || isSnippingTool || isMacScreenshot || isWinClipboard) {
         e.preventDefault();
-        try {
-          if (navigator.clipboard && navigator.clipboard.writeText) {
-            navigator.clipboard.writeText(''); // เคลียร์คลิปบอร์ดทันที ไม่ให้ติดภาพหรือข้อความไป
-          }
-        } catch {}
         logCheat(
           'screenshot',
           isWinClipboard ? 'เปิดประวัติคลิปบอร์ด (Win + V)' : 'บันทึกภาพหน้าจอ (Screenshot)',
@@ -196,11 +185,6 @@ export function App() {
     const handleKeyUp = (e: KeyboardEvent) => {
       if (stepRef.current !== 'quiz') return;
       if (e.key === 'PrintScreen' || e.keyCode === 44 || e.code === 'PrintScreen') {
-        try {
-          if (navigator.clipboard && navigator.clipboard.writeText) {
-            navigator.clipboard.writeText('');
-          }
-        } catch {}
         logCheat('screenshot', 'บันทึกภาพหน้าจอ (Screenshot)', 'ตรวจพบคีย์ลัดจับภาพหน้าจอ (PrintScreen)');
       }
     };
