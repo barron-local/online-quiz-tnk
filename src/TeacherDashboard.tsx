@@ -21,8 +21,21 @@ interface TeacherDashboardProps {
 }
 
 export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({ onBack }) => {
-  const [submissions, setSubmissions] = useState<SubmissionRecord[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [submissions, setSubmissions] = useState<SubmissionRecord[]>(() => {
+    try {
+      const cached = localStorage.getItem('teacher_submissions_cache');
+      return cached ? JSON.parse(cached) : [];
+    } catch {
+      return [];
+    }
+  });
+  const [loading, setLoading] = useState(() => {
+    try {
+      return !localStorage.getItem('teacher_submissions_cache');
+    } catch {
+      return true;
+    }
+  });
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedGrade, setSelectedGrade] = useState('all');
   const [selectedRoom, setSelectedRoom] = useState('all');
@@ -51,6 +64,9 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({ onBack }) =>
       if (newJson !== lastDataJsonRef.current) {
         lastDataJsonRef.current = newJson;
         setSubmissions(data);
+        try {
+          localStorage.setItem('teacher_submissions_cache', newJson);
+        } catch {}
       }
     } catch (err) {
       console.error('Fetch error:', err);

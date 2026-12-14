@@ -31,8 +31,11 @@ export interface SubmissionRecord {
   duration_seconds?: number;
 }
 
+let schemaInitialized = false;
+
 // สร้างตารางอัตโนมัติหากยังไม่มี (พร้อมคอลัมน์ tab_switch_count และ cheat_log)
 export async function initTursoSchema() {
+  if (schemaInitialized) return;
   try {
     await turso.execute(`
       CREATE TABLE IF NOT EXISTS quiz_submissions (
@@ -82,6 +85,7 @@ export async function initTursoSchema() {
       )
     `);
 
+    schemaInitialized = true;
     console.log('Turso schema initialized & verified.');
   } catch (err) {
     console.error('Failed to init Turso schema:', err);
