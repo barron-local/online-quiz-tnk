@@ -32,6 +32,7 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({ onBack }) =>
   const [savingShuffle, setSavingShuffle] = useState(false);
   const [selectedIds, setSelectedIds] = useState<number[]>([]);
   const [isDeleting, setIsDeleting] = useState(false);
+  const [deleteModal, setDeleteModal] = useState<{ mode: 'selected' | 'all'; step: 1 | 2 } | null>(null);
 
   // ป้องกัน race condition และ network overlap
   const isFetchingRef = useRef(false);
@@ -321,19 +322,7 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({ onBack }) =>
                 type="button"
                 className="notion-btn-ghost"
                 disabled={isDeleting}
-                onClick={async () => {
-                  if (!window.confirm(`ยืนยันการลบข้อมูลที่เลือก ${selectedIds.length} รายการใช่หรือไม่?`)) return;
-                  setIsDeleting(true);
-                  try {
-                    await deleteSubmissionsByIds(selectedIds);
-                    setSelectedIds([]);
-                    await fetchData();
-                  } catch (err) {
-                    console.error('Delete selected error:', err);
-                  } finally {
-                    setIsDeleting(false);
-                  }
-                }}
+                onClick={() => setDeleteModal({ mode: 'selected', step: 1 })}
                 style={{ borderColor: '#fecaca', backgroundColor: '#fef2f2', color: '#dc2626', fontWeight: 500, whiteSpace: 'nowrap' }}
               >
                 <Trash2 size={13} />
@@ -345,19 +334,7 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({ onBack }) =>
               type="button"
               className="notion-btn-ghost"
               disabled={isDeleting}
-              onClick={async () => {
-                if (!window.confirm('ยืนยันการลบข้อมูลผลสอบทั้งหมดใช่หรือไม่? การกระทำนี้ไม่สามารถย้อนกลับได้')) return;
-                setIsDeleting(true);
-                try {
-                  await deleteAllSubmissions();
-                  setSelectedIds([]);
-                  await fetchData();
-                } catch (err) {
-                  console.error('Delete all error:', err);
-                } finally {
-                  setIsDeleting(false);
-                }
-              }}
+              onClick={() => setDeleteModal({ mode: 'all', step: 1 })}
               style={{ borderColor: '#fecaca', color: '#dc2626', whiteSpace: 'nowrap' }}
             >
               <Trash2 size={13} />
@@ -662,6 +639,99 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({ onBack }) =>
               >
                 ปิดหน้าต่าง
               </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Delete Confirmation Modal */}
+      {deleteModal && (
+        <div className="notion-overlay" style={{ zIndex: 1000 }}>
+          <div className="notion-modal" style={{ maxWidth: '420px', padding: '24px' }}>
+            <div style={{ display: 'flex', alignItems: 'flex-start', gap: '12px', marginBottom: '16px' }}>
+              <div style={{
+                width: '36px',
+                height: '36px',
+                borderRadius: '6px',
+                background: '#fef2f2',
+                border: '1px solid #fecaca',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                color: '#dc2626',
+                flexShrink: 0
+              }}>
+                <AlertTriangle size={18} />
+              </div>
+              <div style={{ flex: 1 }}>
+                <h3 style={{ fontSize: '15px', fontWeight: 600, color: '#37352f', margin: 0, lineHeight: 1.4 }}>
+                  {deleteModal.mode === 'selected'
+                    ? `ยืนยันการลบข้อมูลที่เลือก (${selectedIds.length} รายการ)`
+                    : deleteModal.step === 1
+                    ? 'ยืนยันการลบข้อมูลผลสอบทั้งหมดใช่หรือไม่?'
+                    : 'ยืนยันครั้งสุดท้าย: ลบข้อมูลทั้งหมดถาวร'}
+                </h3>
+                <p style={{ fontSize: '13px', color: '#787774', marginTop: '6px', lineHeight: 1.5 }}>
+                  {deleteModal.mode === 'selected'
+                    ? `ข้อมูลผลสอบที่เลือกจำนวน ${selectedIds.length} รายการจะถูกลบออกจากฐานข้อมูลอย่างถาวร`
+                    : deleteModal.step === 1
+                    ? 'การกระทำนี้ไม่สามารถย้อนกลับได้ กรุณากดยืนยันเพื่อดำเนินการต่อ'
+                    : `ข้อมูลผลสอบของนักเรียนทั้งหมด (${submissions.length} รายการ) จะถูกลบถาวรและไม่สามารถกู้คืนได้`}
+                </p>
+              </div>
+            </div>
+
+            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px', marginTop: '20px' }}>
+              <button
+                type="button"
+                className="notion-btn-ghost"
+                disabled={isDeleting}
+                onClick={() => setDeleteModal(null)}
+              >
+                ยกเลิก
+              </button>
+
+              {deleteModal.mode === 'all' && deleteModal.step === 1 ? (
+                <button
+                  type="button"
+                  className="notion-btn-primary"
+                  style={{ backgroundColor: '#dc2626', borderColor: '#b91c1c' }}
+                  onClick={() => setDeleteModal({ mode: 'all', step: 2 })}
+                >
+                  ดำเนินการต่อ (1/2)
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  className="notion-btn-primary"
+                  disabled={isDeleting}
+                  style={{ backgroundColor: '#dc2626', borderColor: '#b91c1c' }}
+                  onClick={async () => {
+                    setIsDeleting(true);
+                    try {
+                      if (deleteModal.mode === 'selected') {
+                        await deleteSubmissionsByIds(selectedIds);
+                        setSelectedIds([]);
+                      } else {
+                        await deleteAllSubmissions();
+                        setSelectedIds([]);
+                      }
+                      setDeleteModal(null);
+                      await fetchData();
+                    } catch (err) {
+                      console.error('Delete error:', err);
+                    } finally {
+                      setIsDeleting(false);
+                    }
+                  }}
+                >
+                  {isDeleting
+                    ? 'กำลังลบ...'
+                    : deleteModal.mode === 'all'
+                    ? 'ยืนยันลบทั้งหมดถาวร (2/2)'
+                    : 'ยืนยันการลบ'}
+                </button>
+              )}
             </div>
           </div>
         </div>
