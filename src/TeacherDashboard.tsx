@@ -120,31 +120,28 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({ onBack }) =>
   const exportToCSV = () => {
     if (filtered.length === 0) return;
     const headers = [
-      'ลำดับ', 'วันที่ส่ง', 'เวลาที่ใช้', 'รหัสนักศึกษา', 'ชื่อ-นามสกุล', 'ระดับชั้น', 'กลุ่มเรียน',
-      'คะแนนรวม (50)', 'ร้อยละ (%)', 'ข้อถูก', 'ข้อผิด',
-      'จำนวนครั้งที่ตรวจพบทุจริต', 'บันทึกพฤติกรรมทุจริต',
-      'หน่วยที่ 1', 'หน่วยที่ 2', 'หน่วยที่ 3', 'หน่วยที่ 4', 'หน่วยที่ 5'
+      'ลำดับ', 'รหัสนักศึกษา', 'ชื่อ-นามสกุล', 'ระดับชั้น', 'กลุ่มเรียน',
+      'คะแนนรวม (50)', 'ร้อยละ (%)',
+      'หน่วยที่ 1', 'หน่วยที่ 2', 'หน่วยที่ 3', 'หน่วยที่ 4', 'หน่วยที่ 5',
+      'เวลาที่ใช้', 'วันที่ส่ง', 'จำนวนครั้งที่ตรวจพบทุจริต'
     ];
 
     const rows = filtered.map((item, idx) => [
       idx + 1,
-      item.created_at,
-      `"${formatDuration(item.duration_seconds)}"`,
       `"${item.student_id}"`,
       `"${item.full_name}"`,
       `"${item.grade_level}"`,
       `"${item.room}"`,
       item.total_score,
       item.percentage,
-      item.correct_count,
-      item.wrong_count,
-      item.tab_switch_count || 0,
-      `"${(item.cheat_log || '').replace(/"/g, '""')}"`,
       item.unit1_score,
       item.unit2_score,
       item.unit3_score,
       item.unit4_score,
-      item.unit5_score
+      item.unit5_score,
+      `"${formatDuration(item.duration_seconds)}"`,
+      item.created_at,
+      item.tab_switch_count || 0
     ]);
 
     const csvContent = '\uFEFF' + [headers.join(','), ...rows.map(e => e.join(','))].join('\n');
