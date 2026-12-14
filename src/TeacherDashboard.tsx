@@ -68,13 +68,15 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({ onBack }) =>
   const grades = Array.from(new Set(submissions.map(s => s.grade_level))).filter(Boolean).sort();
   const rooms = Array.from(new Set(submissions.map(s => s.room))).filter(Boolean).sort();
 
-  const filtered = submissions.filter(item => {
-    const matchSearch = item.full_name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                        item.student_id.toLowerCase().includes(searchQuery.toLowerCase());
-    const matchGrade = selectedGrade === 'all' || item.grade_level === selectedGrade;
-    const matchRoom = selectedRoom === 'all' || item.room === selectedRoom;
-    return matchSearch && matchGrade && matchRoom;
-  });
+  const filtered = submissions
+    .filter(item => {
+      const matchSearch = item.full_name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+                          item.student_id.toLowerCase().includes(searchQuery.toLowerCase());
+      const matchGrade = selectedGrade === 'all' || item.grade_level === selectedGrade;
+      const matchRoom = selectedRoom === 'all' || item.room === selectedRoom;
+      return matchSearch && matchGrade && matchRoom;
+    })
+    .sort((a, b) => a.student_id.localeCompare(b.student_id, undefined, { numeric: true }));
 
   const totalStudents = filtered.length;
   const avgScore = totalStudents > 0 
