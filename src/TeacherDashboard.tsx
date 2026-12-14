@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { getAllSubmissions, getShuffleQuestionsSetting, setShuffleQuestionsSetting, type SubmissionRecord } from './tursoClient';
+import { getAllSubmissions, getShuffleQuestionsSetting, setShuffleQuestionsSetting, deleteSubmissionsByIds, deleteAllSubmissions, type SubmissionRecord } from './tursoClient';
 import { 
   Search, 
   RefreshCw, 
@@ -13,7 +13,8 @@ import {
   AlertTriangle,
   ShieldAlert,
   ShieldCheck,
-  Shuffle
+  Shuffle,
+  Trash2
 } from 'lucide-react';
 
 interface TeacherDashboardProps {
@@ -29,6 +30,8 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({ onBack }) =>
   const [selectedStudent, setSelectedStudent] = useState<SubmissionRecord | null>(null);
   const [shuffleQuestions, setShuffleQuestions] = useState(false);
   const [savingShuffle, setSavingShuffle] = useState(false);
+  const [selectedIds, setSelectedIds] = useState<number[]>([]);
+  const [isDeleting, setIsDeleting] = useState(false);
 
   // ป้องกัน race condition และ network overlap
   const isFetchingRef = useRef(false);
@@ -201,6 +204,56 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({ onBack }) =>
             <Download size={13} />
             <span>ดาวน์โหลด CSV</span>
           </button>
+
+          {selectedIds.length > 0 && (
+            <button
+              type="button"
+              className="notion-btn-ghost"
+              disabled={isDeleting}
+              onClick={async () => {
+                if (!window.confirm(`ยืนยันการลบข้อมูลที่เลือก ${selectedIds.length} รายการใช่หรือไม่?`)) return;
+                setIsDeleting(true);
+                try {
+                  await deleteSubmissionsByIds(selectedIds);
+                  setSelectedIds([]);
+                  await fetchData();
+                } catch (err) {
+                  console.error('Delete selected error:', err);
+                } finally {
+                  setIsDeleting(false);
+                }
+              }}
+              style={{ borderColor: '#fecaca', backgroundColor: '#fef2f2', color: '#dc2626', fontWeight: 500 }}
+            >
+              <Trash2 size={13} />
+              <span>ลบที่เลือก ({selectedIds.length})</span>
+            </button>
+          )}
+
+          {submissions.length > 0 && (
+            <button
+              type="button"
+              className="notion-btn-ghost"
+              disabled={isDeleting}
+              onClick={async () => {
+                if (!window.confirm('ยืนยันการลบข้อมูลผลสอบทั้งหมดใช่หรือไม่? การกระทำนี้ไม่สามารถย้อนกลับได้')) return;
+                setIsDeleting(true);
+                try {
+                  await deleteAllSubmissions();
+                  setSelectedIds([]);
+                  await fetchData();
+                } catch (err) {
+                  console.error('Delete all error:', err);
+                } finally {
+                  setIsDeleting(false);
+                }
+              }}
+              style={{ borderColor: '#fecaca', color: '#dc2626' }}
+            >
+              <Trash2 size={13} />
+              <span>ลบทั้งหมด</span>
+            </button>
+          )}
         </div>
       </div>
 
@@ -321,6 +374,24 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({ onBack }) =>
           <table className="notion-db-table" style={{ margin: 0, whiteSpace: 'nowrap' }}>
             <thead>
               <tr>
+                <th style={{ width: '36px', textAlign: 'center' }}>
+                  <input
+                    type="checkbox"
+                    checked={
+                      filtered.filter(item => item.id !== undefined).length > 0 &&
+                      filtered.filter(item => item.id !== undefined).every(item => selectedIds.includes(item.id!))
+                    }
+                    onChange={(e) => {
+                      const visibleIds = filtered.map(item => item.id).filter((id): id is number => id !== undefined);
+                      if (e.target.checked) {
+                        setSelectedIds(Array.from(new Set([...selectedIds, ...visibleIds])));
+                      } else {
+                        setSelectedIds(selectedIds.filter(id => !visibleIds.includes(id)));
+                      }
+                    }}
+                    title="เลือกทั้งหมดในหน้านี้"
+                  />
+                </th>
                 <th style={{ width: '45px', textAlign: 'center' }}>ลำดับ</th>
                 <th>รหัสนักศึกษา</th>
                 <th>ชื่อ - นามสกุล</th>
@@ -337,6 +408,21 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({ onBack }) =>
                 const isCheat = (item.tab_switch_count || 0) > 0;
                 return (
                   <tr key={item.id || idx} style={{ background: isCheat ? '#fffcfc' : '#ffffff' }}>
+                    <td style={{ textAlign: 'center' }}>
+                      {item.id !== undefined && (
+                        <input
+                          type="checkbox"
+                          checked={selectedIds.includes(item.id)}
+                          onChange={(e) => {
+                            if (e.target.checked) {
+                              setSelectedIds([...selectedIds, item.id!]);
+                            } else {
+                              setSelectedIds(selectedIds.filter(id => id !== item.id));
+                            }
+                          }}
+                        />
+                      )}
+                    </td>
                     <td style={{ textAlign: 'center', color: '#9b9a97' }}>{idx + 1}</td>
                     <td style={{ fontWeight: 600 }}>{item.student_id}</td>
                     <td style={{ fontWeight: 500 }}>{item.full_name}</td>

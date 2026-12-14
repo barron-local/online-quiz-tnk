@@ -169,3 +169,18 @@ export async function setShuffleQuestionsSetting(enabled: boolean): Promise<void
     args: [enabled ? 'true' : 'false'],
   });
 }
+
+export async function deleteSubmissionsByIds(ids: number[]): Promise<void> {
+  if (ids.length === 0) return;
+  await initTursoSchema();
+  const placeholders = ids.map(() => '?').join(', ');
+  await turso.execute({
+    sql: `DELETE FROM quiz_submissions WHERE id IN (${placeholders})`,
+    args: ids,
+  });
+}
+
+export async function deleteAllSubmissions(): Promise<void> {
+  await initTursoSchema();
+  await turso.execute('DELETE FROM quiz_submissions');
+}
