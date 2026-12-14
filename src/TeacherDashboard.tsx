@@ -242,7 +242,7 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({ onBack }) =>
         <div style={{ display: 'inline-flex', padding: '10px', background: '#f5f5f4', borderRadius: '6px', color: '#37352f', flexShrink: 0 }}>
           <Users size={22} />
         </div>
-        <h1 className="notion-h1" style={{ marginBottom: 0 }}>รายงานผลคะแนนสอบ (สำหรับคุณครู)</h1>
+        <h1 className="notion-h1" style={{ marginBottom: 0 }}>รายงานผลคะแนนสอบ</h1>
       </div>
 
       {/* Metrics Row - Balanced Notion Cards Grid */}
