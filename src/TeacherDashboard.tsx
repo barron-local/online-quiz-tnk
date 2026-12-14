@@ -24,6 +24,7 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({ onBack }) =>
   const [submissions, setSubmissions] = useState<SubmissionRecord[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
+  const [selectedGrade, setSelectedGrade] = useState('all');
   const [selectedRoom, setSelectedRoom] = useState('all');
   const [selectedStudent, setSelectedStudent] = useState<SubmissionRecord | null>(null);
   const [shuffleQuestions, setShuffleQuestions] = useState(false);
@@ -64,13 +65,15 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({ onBack }) =>
     return () => clearInterval(interval);
   }, []);
 
-  const rooms = Array.from(new Set(submissions.map(s => s.room))).filter(Boolean);
+  const grades = Array.from(new Set(submissions.map(s => s.grade_level))).filter(Boolean).sort();
+  const rooms = Array.from(new Set(submissions.map(s => s.room))).filter(Boolean).sort();
 
   const filtered = submissions.filter(item => {
     const matchSearch = item.full_name.toLowerCase().includes(searchQuery.toLowerCase()) ||
                         item.student_id.toLowerCase().includes(searchQuery.toLowerCase());
+    const matchGrade = selectedGrade === 'all' || item.grade_level === selectedGrade;
     const matchRoom = selectedRoom === 'all' || item.room === selectedRoom;
-    return matchSearch && matchRoom;
+    return matchSearch && matchGrade && matchRoom;
   });
 
   const totalStudents = filtered.length;
@@ -262,6 +265,20 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({ onBack }) =>
           <Search size={14} style={{ position: 'absolute', left: '10px', top: '11px', color: '#9b9a97' }} />
         </div>
 
+        {grades.length > 0 && (
+          <select
+            className="notion-text-input"
+            style={{ width: 'auto', minWidth: '140px', height: '36px', border: '1px solid #d3d3d0' }}
+            value={selectedGrade}
+            onChange={(e) => setSelectedGrade(e.target.value)}
+          >
+            <option value="all">ทุกระดับชั้น</option>
+            {grades.map(g => (
+              <option key={g} value={g}>{g}</option>
+            ))}
+          </select>
+        )}
+
         {rooms.length > 0 && (
           <select
             className="notion-text-input"
@@ -271,7 +288,7 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({ onBack }) =>
           >
             <option value="all">ทุกกลุ่มเรียน</option>
             {rooms.map(r => (
-              <option key={r} value={r}>กลุ่ม {r}</option>
+              <option key={r} value={r}>{r.startsWith('กลุ่ม') ? r : `กลุ่ม ${r}`}</option>
             ))}
           </select>
         )}
