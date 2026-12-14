@@ -51,6 +51,11 @@ export function App() {
   const recordCurrentQuestionTime = () => {
     const q = quizQuestions[currentIndex];
     if (!q) return;
+    // หากข้อนี้เคยบันทึกเวลาและตอบไปแล้ว ไม่ต้องบวกเวลาสะสมเพิ่มเมื่อย้อนกลับมาดู/แก้ไข
+    if (questionTimesRef.current[q.id] !== undefined && userAnswers[q.id]) {
+      questionEnteredAtRef.current = Date.now();
+      return;
+    }
     const elapsed = Math.max(0, Math.round((Date.now() - questionEnteredAtRef.current) / 1000));
     questionTimesRef.current[q.id] = (questionTimesRef.current[q.id] || 0) + elapsed;
     questionEnteredAtRef.current = Date.now();
