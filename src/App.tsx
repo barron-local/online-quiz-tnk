@@ -599,11 +599,22 @@ export function App() {
                                 const nextRoom = standardRooms.includes(groupLabel) ? groupLabel : (groupLabel ? 'other' : student.room);
                                 if (nextRoom === 'other') setCustomRoom(s.group || '');
 
+                                const isPvs1Room1 =
+                                  (s.level || '').replace(/\s+/g, '') === 'ปวส.1' &&
+                                  String(s.group || '').trim() === '1' &&
+                                  typeof s.student_number === 'number';
+                                const computedStudentId = isPvs1Room1
+                                  ? `693190100${String(s.student_number).padStart(2, '0')}`
+                                  : undefined;
+
+                                if (computedStudentId) setStudentIdError(null);
+
                                 setStudent((prev) => ({
                                   ...prev,
                                   fullName: `${cleanFirst} ${s.last_name}`.trim(),
                                   gradeLevel: nextGrade,
                                   room: nextRoom,
+                                  ...(computedStudentId ? { studentId: computedStudentId } : {}),
                                 }));
                                 setShowSuggestions(false);
                               }}
