@@ -71,7 +71,7 @@ export function App() {
   const [tabSwitchCount, setTabSwitchCount] = useState(0);
   const [cheatLogs, setCheatLogs] = useState<string[]>([]);
   const [showCheatWarning, setShowCheatWarning] = useState<{
-    category: 'tab' | 'blur' | 'screenshot' | 'devtools' | 'contextmenu';
+    category: 'tab' | 'blur' | 'screenshot' | 'devtools' | 'contextmenu' | 'fullscreen';
     title: string;
     description: string;
     isGrace?: boolean;
@@ -92,7 +92,7 @@ export function App() {
   const lastCheatTimeRef = useRef<number>(0);
 
   const logCheat = (
-    category: 'tab' | 'blur' | 'screenshot' | 'devtools' | 'contextmenu',
+    category: 'tab' | 'blur' | 'screenshot' | 'devtools' | 'contextmenu' | 'fullscreen',
     title: string,
     description: string
   ) => {
@@ -231,7 +231,7 @@ export function App() {
       }
       if (!document.fullscreenElement) {
         setIsFullscreenExited(true);
-        logCheat('blur', 'ออกจากโหมดเต็มจอ (Fullscreen)', 'กด Esc หรือออกจากโหมดเต็มจอระหว่างทำข้อสอบ');
+        logCheat('fullscreen', 'ออกจากโหมดเต็มจอ (Fullscreen)', 'กด Esc หรือออกจากโหมดเต็มจอระหว่างทำข้อสอบ');
       } else {
         setIsFullscreenExited(false);
       }
@@ -1059,7 +1059,8 @@ export function App() {
                    showCheatWarning.category === 'tab' ? 'สลับแท็บ / พับหน้าต่าง' :
                    showCheatWarning.category === 'blur' ? 'หลุดโฟกัส / นอกหน้าต่าง' :
                    showCheatWarning.category === 'screenshot' ? 'จับภาพหน้าจอ (PrintScreen)' :
-                   showCheatWarning.category === 'devtools' ? 'ตรวจสอบโค้ด (DevTools)' : 'อื่นๆ'}
+                   showCheatWarning.category === 'devtools' ? 'ตรวจสอบโค้ด (DevTools)' :
+                   showCheatWarning.category === 'fullscreen' ? 'ออกจากโหมดเต็มจอ (Fullscreen)' : 'อื่นๆ'}
                 </span>
               </div>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '4px' }}>
