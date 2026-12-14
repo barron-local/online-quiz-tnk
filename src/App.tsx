@@ -204,20 +204,23 @@ export function App() {
       }
     };
 
-    // 5. ตรวจจับการย่อขนาดหรือแบ่งครึ่งหน้าจอ (Split-Screen) เฉพาะบนคอมพิวเตอร์
+    // 5. ตรวจจับการย่อขนาดหรือแบ่งครึ่งหน้าจอ (Split-Screen) เฉพาะบนคอมพิวเตอร์ ตั้งแต่หน้าลงทะเบียนและหน้าทำข้อสอบ
     const checkWindowSize = () => {
-      if (stepRef.current !== 'quiz') {
+      if (stepRef.current !== 'register' && stepRef.current !== 'quiz') {
         setIsSplitScreen(false);
         return;
       }
       const isDesktop = window.screen.availWidth >= 1024;
       if (isDesktop && window.innerWidth < window.screen.availWidth * 0.75) {
         setIsSplitScreen(true);
-        logCheat('blur', 'ย่อขนาดหรือแบ่งหน้าจอ (Split-Screen)', 'ตรวจพบการย่อขนาดหน้าต่างข้อสอบให้แคบกว่าปกติ (อาจเปิด 2 หน้าจอ)');
+        if (stepRef.current === 'quiz') {
+          logCheat('blur', 'ย่อขนาดหรือแบ่งหน้าจอ (Split-Screen)', 'ตรวจพบการย่อขนาดหน้าต่างข้อสอบให้แคบกว่าปกติ (อาจเปิด 2 หน้าจอ)');
+        }
       } else {
         setIsSplitScreen(false);
       }
     };
+    checkWindowSize();
 
     document.addEventListener('visibilitychange', handleVisibilityChange);
     window.addEventListener('blur', handleWindowBlur);
@@ -912,7 +915,7 @@ export function App() {
       )}
 
       {/* SPLIT-SCREEN BLOCKING OVERLAY (Desktop only) */}
-      {step === 'quiz' && isSplitScreen && (
+      {(step === 'register' || step === 'quiz') && isSplitScreen && (
         <div className="notion-overlay" style={{ zIndex: 9998, backdropFilter: 'blur(8px)' }}>
           <div className="notion-modal" style={{ maxWidth: '420px', padding: '24px', textAlign: 'center' }}>
             <div style={{
