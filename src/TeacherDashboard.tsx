@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { getAllSubmissions, getShuffleQuestionsSetting, setShuffleQuestionsSetting, deleteSubmissionsByIds, deleteAllSubmissions, type SubmissionRecord } from './tursoClient';
+import { getAllSubmissions, getShuffleQuestionsSetting, setShuffleQuestionsSetting, getShuffleChoicesSetting, setShuffleChoicesSetting, deleteSubmissionsByIds, deleteAllSubmissions, type SubmissionRecord } from './tursoClient';
 import { 
   Search, 
   RefreshCw, 
@@ -30,6 +30,8 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({ onBack }) =>
   const [selectedStudent, setSelectedStudent] = useState<SubmissionRecord | null>(null);
   const [shuffleQuestions, setShuffleQuestions] = useState(false);
   const [savingShuffle, setSavingShuffle] = useState(false);
+  const [shuffleChoices, setShuffleChoices] = useState(false);
+  const [savingShuffleChoices, setSavingShuffleChoices] = useState(false);
   const [selectedIds, setSelectedIds] = useState<number[]>([]);
   const [isDeleting, setIsDeleting] = useState(false);
   const [deleteModal, setDeleteModal] = useState<{ mode: 'selected' | 'all'; step: 1 | 2 } | null>(null);
@@ -62,6 +64,7 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({ onBack }) =>
   useEffect(() => {
     fetchData();
     getShuffleQuestionsSetting().then(setShuffleQuestions);
+    getShuffleChoicesSetting().then(setShuffleChoices);
     // อัปเดตทุก 1 วินาทีแบบ Silent Background ไม่หน่วง ไม่กระพริบ และไม่ชนกับ Cursor/Mouse
     const interval = setInterval(() => {
       fetchData(true);
@@ -185,6 +188,36 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({ onBack }) =>
           >
             <Shuffle size={13} />
             <span>สลับโจทย์: {shuffleQuestions ? 'เปิด' : 'ปิด'}</span>
+          </button>
+
+          <button
+            type="button"
+            className="notion-btn-ghost"
+            disabled={savingShuffleChoices}
+            onClick={async () => {
+              const nextVal = !shuffleChoices;
+              setShuffleChoices(nextVal);
+              setSavingShuffleChoices(true);
+              try {
+                await setShuffleChoicesSetting(nextVal);
+              } catch (err) {
+                console.error('Failed to update shuffle choices setting:', err);
+                setShuffleChoices(!nextVal);
+              } finally {
+                setSavingShuffleChoices(false);
+              }
+            }}
+            style={{
+              backgroundColor: shuffleChoices ? '#ebf5fe' : undefined,
+              borderColor: shuffleChoices ? '#2383e2' : undefined,
+              color: shuffleChoices ? '#2383e2' : undefined,
+              fontWeight: shuffleChoices ? 600 : 400,
+              whiteSpace: 'nowrap',
+            }}
+            title="เปิด/ปิดการสลับลำดับตัวเลือก ก ข ค ง ในแต่ละข้อ"
+          >
+            <Shuffle size={13} />
+            <span>สลับตัวเลือก: {shuffleChoices ? 'เปิด' : 'ปิด'}</span>
           </button>
 
           <button

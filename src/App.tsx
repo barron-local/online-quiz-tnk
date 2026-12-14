@@ -5,7 +5,7 @@ import {
   type QuizSubmission, 
   saveSubmissionToDB 
 } from './sheetService';
-import { getShuffleQuestionsSetting } from './tursoClient';
+import { getShuffleQuestionsSetting, getShuffleChoicesSetting } from './tursoClient';
 import { ShapeIcon } from './ShapeIcon';
 import { TeacherDashboard } from './TeacherDashboard';
 import { 
@@ -322,17 +322,31 @@ export function App() {
       }
     } catch {}
 
-    const shouldShuffle = await getShuffleQuestionsSetting();
-    if (shouldShuffle) {
-      const shuffled = [...QUESTIONS_DATA];
-      for (let i = shuffled.length - 1; i > 0; i--) {
+    const [shouldShuffleQuestions, shouldShuffleChoices] = await Promise.all([
+      getShuffleQuestionsSetting(),
+      getShuffleChoicesSetting(),
+    ]);
+
+    const shuffleArray = <T,>(arr: T[]): T[] => {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
-        [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+        [copy[i], copy[j]] = [copy[j], copy[i]];
       }
-      setQuizQuestions(shuffled);
-    } else {
-      setQuizQuestions(QUESTIONS_DATA);
+      return copy;
+    };
+
+    let prepared = [...QUESTIONS_DATA];
+    if (shouldShuffleQuestions) {
+      prepared = shuffleArray(prepared);
     }
+    if (shouldShuffleChoices) {
+      prepared = prepared.map(q => ({
+        ...q,
+        options: shuffleArray(q.options),
+      }));
+    }
+    setQuizQuestions(prepared);
 
     setStudent(prev => ({ ...prev, gradeLevel: finalGrade, room: finalRoom }));
     setTabSwitchCount(0);
@@ -669,8 +683,9 @@ export function App() {
 
           {/* Clean Option List */}
           <div className="notion-choice-list">
-            {currentQ.options.map((opt) => {
+            {currentQ.options.map((opt, optIdx) => {
               const isSelected = userAnswers[currentQ.id] === opt.key;
+              const displayKey = (['ก', 'ข', 'ค', 'ง'] as const)[optIdx] || opt.key;
               return (
                 <button
                   key={opt.key}
@@ -678,7 +693,7 @@ export function App() {
                   className={`notion-choice-item ${isSelected ? 'selected' : ''}`}
                   onClick={() => handleSelectOption(opt.key)}
                 >
-                  <div className="notion-choice-key">{opt.key}</div>
+                  <div className="notion-choice-key">{displayKey}</div>
                   <div style={{ flex: 1, fontSize: '14px', color: '#37352f' }}>
                     {opt.text}
                     {opt.diagram && (

@@ -170,6 +170,28 @@ export async function setShuffleQuestionsSetting(enabled: boolean): Promise<void
   });
 }
 
+export async function getShuffleChoicesSetting(): Promise<boolean> {
+  try {
+    await initTursoSchema();
+    const res = await turso.execute({
+      sql: "SELECT value FROM quiz_settings WHERE key = 'shuffle_choices'",
+      args: [],
+    });
+    return res.rows[0]?.value === 'true';
+  } catch (err) {
+    console.error('Failed to get shuffle choices setting:', err);
+    return false;
+  }
+}
+
+export async function setShuffleChoicesSetting(enabled: boolean): Promise<void> {
+  await initTursoSchema();
+  await turso.execute({
+    sql: "INSERT OR REPLACE INTO quiz_settings (key, value) VALUES ('shuffle_choices', ?)",
+    args: [enabled ? 'true' : 'false'],
+  });
+}
+
 export async function deleteSubmissionsByIds(ids: number[]): Promise<void> {
   if (ids.length === 0) return;
   await initTursoSchema();
