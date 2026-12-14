@@ -202,11 +202,20 @@ export function App() {
       }
     };
 
+    // 5. ตรวจจับการเลื่อนเมาส์ออกนอกพื้นที่หน้าต่างข้อสอบ (เช่น แบ่ง 2 หน้าจอแล้วเลื่อนเมาส์ไปสโครลอีกจอโดยไม่คลิก)
+    const handleMouseLeave = (e: MouseEvent) => {
+      if (stepRef.current !== 'quiz') return;
+      if (e.clientY <= 0 || e.clientX <= 0 || e.clientX >= window.innerWidth || e.clientY >= window.innerHeight) {
+        logCheat('blur', 'เลื่อนเมาส์ออกนอกหน้าต่างข้อสอบ', 'ตรวจพบการนำเมาส์ออกนอกพื้นที่หน้าต่างสอบ (อาจเปิด 2 หน้าจอเพื่อดูข้อมูลอื่น)');
+      }
+    };
+
     document.addEventListener('visibilitychange', handleVisibilityChange);
     window.addEventListener('blur', handleWindowBlur);
     window.addEventListener('keydown', handleKeyDown);
     window.addEventListener('keyup', handleKeyUp);
     document.addEventListener('contextmenu', handleContextMenu);
+    document.addEventListener('mouseleave', handleMouseLeave);
 
     return () => {
       document.removeEventListener('visibilitychange', handleVisibilityChange);
@@ -214,6 +223,7 @@ export function App() {
       window.removeEventListener('keydown', handleKeyDown);
       window.removeEventListener('keyup', handleKeyUp);
       document.removeEventListener('contextmenu', handleContextMenu);
+      document.removeEventListener('mouseleave', handleMouseLeave);
     };
   }, []);
 
