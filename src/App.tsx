@@ -508,10 +508,10 @@ export function App() {
                     onChange={(e) => setTitlePrefix(e.target.value)}
                     required
                   >
-                    <option value="" disabled>คำนำหน้า</option>
-                    <option value="นาย">นาย</option>
-                    <option value="นางสาว">นางสาว</option>
-                    <option value="นาง">นาง</option>
+                    <option value="" disabled style={{ color: '#9b9a97' }}>คำนำหน้า</option>
+                    <option value="นาย" style={{ color: '#37352f' }}>นาย</option>
+                    <option value="นางสาว" style={{ color: '#37352f' }}>นางสาว</option>
+                    <option value="นาง" style={{ color: '#37352f' }}>นาง</option>
                   </select>
                   <input
                     type="text"
