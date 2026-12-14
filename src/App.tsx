@@ -792,11 +792,6 @@ export function App() {
             />
           </div>
 
-          {/* Unit Tag */}
-          <div className="notion-tag">
-            {currentQ.unitTitle}
-          </div>
-
           {/* Question Title */}
           <h2 style={{ fontSize: '18px', fontWeight: 600, color: '#37352f', margin: '8px 0 16px', lineHeight: 1.5 }}>
             {currentIndex + 1}. {currentQ.question}

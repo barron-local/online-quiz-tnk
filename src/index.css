@@ -24,8 +24,9 @@
 body {
   background-color: var(--bg);
   color: var(--text);
-  font-size: 14px;
+  font-size: 15px;
   line-height: 1.6;
+  zoom: 1.15;
 }
 
 /* Notion Doc Page Layout */
