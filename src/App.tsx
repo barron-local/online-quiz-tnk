@@ -71,7 +71,7 @@ export function App() {
   const [tabSwitchCount, setTabSwitchCount] = useState(0);
   const [cheatLogs, setCheatLogs] = useState<string[]>([]);
   const [showCheatWarning, setShowCheatWarning] = useState<{
-    category: 'tab' | 'blur' | 'screenshot' | 'devtools' | 'contextmenu' | 'fullscreen';
+    category: 'tab' | 'blur' | 'screenshot' | 'devtools' | 'contextmenu' | 'fullscreen' | 'system';
     title: string;
     description: string;
     isGrace?: boolean;
@@ -92,7 +92,7 @@ export function App() {
   const lastCheatTimeRef = useRef<number>(0);
 
   const logCheat = (
-    category: 'tab' | 'blur' | 'screenshot' | 'devtools' | 'contextmenu' | 'fullscreen',
+    category: 'tab' | 'blur' | 'screenshot' | 'devtools' | 'contextmenu' | 'fullscreen' | 'system',
     title: string,
     description: string
   ) => {
@@ -159,7 +159,7 @@ export function App() {
       if (isPrintScreen || isSnippingTool || isMacScreenshot || isWinClipboard || isWinOrMetaKey) {
         e.preventDefault();
         logCheat(
-          'screenshot',
+          (isWinClipboard || isWinOrMetaKey) ? 'system' : 'screenshot',
           isWinClipboard ? 'เปิดประวัติคลิปบอร์ด (Win + V)' : isWinOrMetaKey ? 'กดปุ่ม Windows / คีย์ลัดระบบ' : 'บันทึกภาพหน้าจอ (Screenshot)',
           isWinClipboard
             ? 'กดคีย์ลัด Win + V เพื่อเปิดดูประวัติคลิปบอร์ด'
@@ -1055,7 +1055,8 @@ export function App() {
                    showCheatWarning.category === 'blur' ? 'หลุดโฟกัส / นอกหน้าต่าง' :
                    showCheatWarning.category === 'screenshot' ? 'จับภาพหน้าจอ (PrintScreen)' :
                    showCheatWarning.category === 'devtools' ? 'ตรวจสอบโค้ด (DevTools)' :
-                   showCheatWarning.category === 'fullscreen' ? 'ออกจากโหมดเต็มจอ (Fullscreen)' : 'อื่นๆ'}
+                   showCheatWarning.category === 'fullscreen' ? 'ออกจากโหมดเต็มจอ (Fullscreen)' :
+                   showCheatWarning.category === 'system' ? 'ปุ่ม Windows / คีย์ลัดระบบ' : 'อื่นๆ'}
                 </span>
               </div>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '4px' }}>
