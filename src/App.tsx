@@ -44,6 +44,7 @@ export function App() {
 
   const [currentIndex, setCurrentIndex] = useState(0);
   const [quizQuestions, setQuizQuestions] = useState(QUESTIONS_DATA);
+  const quizStartTimeRef = useRef<number>(Date.now());
   const [userAnswers, setUserAnswers] = useState<Record<number, 'ก' | 'ข' | 'ค' | 'ง'>>({});
   const [showConfirmModal, setShowConfirmModal] = useState(false);
   const [showGridModal, setShowGridModal] = useState(false);
@@ -263,6 +264,7 @@ export function App() {
     setStudent(prev => ({ ...prev, gradeLevel: finalGrade, room: finalRoom }));
     setTabSwitchCount(0);
     setCheatLogs([]);
+    quizStartTimeRef.current = Date.now();
     setStep('quiz');
     setCurrentIndex(0);
   };
@@ -326,6 +328,7 @@ export function App() {
 
     const wrongTotal = QUESTIONS_DATA.length - correctTotal;
     const percentage = Math.round((correctTotal / QUESTIONS_DATA.length) * 100);
+    const durationSeconds = Math.max(1, Math.round((Date.now() - quizStartTimeRef.current) / 1000));
 
     const submission: QuizSubmission = {
       timestamp: new Date().toLocaleString('th-TH', { timeZone: 'Asia/Bangkok' }),
@@ -340,7 +343,8 @@ export function App() {
       unitScores,
       answersDetail: details.join(', '),
       tabSwitchCount: tabSwitchCount,
-      cheatLog: cheatLogs.length > 0 ? cheatLogs.join(' | ') : 'ปกติ (ไม่มีพฤติกรรมน่าสงสัย)'
+      cheatLog: cheatLogs.length > 0 ? cheatLogs.join(' | ') : 'ปกติ (ไม่มีพฤติกรรมน่าสงสัย)',
+      durationSeconds
     };
 
     setSubmissionResult(submission);
@@ -737,8 +741,15 @@ export function App() {
             </table>
           </div>
 
-          <div style={{ color: '#9b9a97', fontSize: '12px', marginTop: '32px', paddingTop: '16px', borderTop: '1px solid #e9e9e7' }}>
-            บันทึกเวลาส่ง: {submissionResult.timestamp}
+          <div style={{ color: '#9b9a97', fontSize: '12px', marginTop: '32px', paddingTop: '16px', borderTop: '1px solid #e9e9e7', display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: '8px' }}>
+            <span>บันทึกเวลาส่ง: {submissionResult.timestamp}</span>
+            {submissionResult.durationSeconds ? (
+              <span>
+                ใช้เวลาทำ: {submissionResult.durationSeconds >= 60
+                  ? `${Math.floor(submissionResult.durationSeconds / 60)} นาที ${submissionResult.durationSeconds % 60} วินาที`
+                  : `${submissionResult.durationSeconds} วินาที`}
+              </span>
+            ) : null}
           </div>
         </div>
       )}

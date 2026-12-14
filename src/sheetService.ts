@@ -27,6 +27,7 @@ export interface QuizSubmission {
   answersDetail: string;
   tabSwitchCount: number;
   cheatLog: string;
+  durationSeconds?: number;
 }
 
 export async function saveSubmissionToDB(
@@ -60,7 +61,8 @@ export async function saveSubmissionToDB(
       unit5_score: submission.unitScores.unit5,
       answers_detail: submission.answersDetail,
       tab_switch_count: submission.tabSwitchCount,
-      cheat_log: submission.cheatLog
+      cheat_log: submission.cheatLog,
+      duration_seconds: submission.durationSeconds || 0
     };
 
     await insertSubmission(record);

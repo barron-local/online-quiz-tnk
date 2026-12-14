@@ -28,6 +28,7 @@ export interface SubmissionRecord {
   // ฟิลด์ระบบตรวจจับการโกง (Anti-Cheat & Proctoring)
   tab_switch_count?: number;
   cheat_log?: string;
+  duration_seconds?: number;
 }
 
 // สร้างตารางอัตโนมัติหากยังไม่มี (พร้อมคอลัมน์ tab_switch_count และ cheat_log)
@@ -52,7 +53,8 @@ export async function initTursoSchema() {
         unit5_score INTEGER NOT NULL,
         answers_detail TEXT NOT NULL,
         tab_switch_count INTEGER DEFAULT 0,
-        cheat_log TEXT DEFAULT ''
+        cheat_log TEXT DEFAULT '',
+        duration_seconds INTEGER DEFAULT 0
       )
     `);
 
@@ -64,6 +66,11 @@ export async function initTursoSchema() {
     }
     try {
       await turso.execute("ALTER TABLE quiz_submissions ADD COLUMN cheat_log TEXT DEFAULT ''");
+    } catch {
+      // คอลัมน์มีอยู่แล้ว ข้ามได้
+    }
+    try {
+      await turso.execute('ALTER TABLE quiz_submissions ADD COLUMN duration_seconds INTEGER DEFAULT 0');
     } catch {
       // คอลัมน์มีอยู่แล้ว ข้ามได้
     }
@@ -89,8 +96,8 @@ export async function insertSubmission(sub: SubmissionRecord) {
       created_at, full_name, student_id, grade_level, room,
       total_score, percentage, correct_count, wrong_count,
       unit1_score, unit2_score, unit3_score, unit4_score, unit5_score,
-      answers_detail, tab_switch_count, cheat_log
-    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      answers_detail, tab_switch_count, cheat_log, duration_seconds
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     args: [
       sub.created_at,
       sub.full_name,
@@ -108,7 +115,8 @@ export async function insertSubmission(sub: SubmissionRecord) {
       sub.unit5_score,
       sub.answers_detail,
       sub.tab_switch_count || 0,
-      sub.cheat_log || 'ปกติ (ไม่มีพฤติกรรมน่าสงสัย)'
+      sub.cheat_log || 'ปกติ (ไม่มีพฤติกรรมน่าสงสัย)',
+      sub.duration_seconds || 0
     ]
   });
 }
@@ -135,7 +143,8 @@ export async function getAllSubmissions(): Promise<SubmissionRecord[]> {
     unit5_score: Number(row.unit5_score || 0),
     answers_detail: String(row.answers_detail || ''),
     tab_switch_count: Number(row.tab_switch_count || 0),
-    cheat_log: String(row.cheat_log || 'ปกติ (ไม่มีพฤติกรรมน่าสงสัย)')
+    cheat_log: String(row.cheat_log || 'ปกติ (ไม่มีพฤติกรรมน่าสงสัย)'),
+    duration_seconds: Number(row.duration_seconds || 0)
   }));
 }
 

@@ -90,10 +90,18 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({ onBack }) =>
     : 0;
   const suspiciousCount = filtered.filter(s => (s.tab_switch_count || 0) > 0).length;
 
+  const formatDuration = (seconds?: number) => {
+    if (!seconds || seconds <= 0) return '-';
+    if (seconds < 60) return `${seconds} วินาที`;
+    const mins = Math.floor(seconds / 60);
+    const secs = seconds % 60;
+    return `${mins} นาที ${secs} วินาที`;
+  };
+
   const exportToCSV = () => {
     if (filtered.length === 0) return;
     const headers = [
-      'ลำดับ', 'วันที่ส่ง', 'ชื่อ-นามสกุล', 'รหัสนักศึกษา', 'ระดับชั้น', 'กลุ่มเรียน',
+      'ลำดับ', 'วันที่ส่ง', 'เวลาที่ใช้', 'ชื่อ-นามสกุล', 'รหัสนักศึกษา', 'ระดับชั้น', 'กลุ่มเรียน',
       'คะแนนรวม (50)', 'ร้อยละ (%)', 'ข้อถูก', 'ข้อผิด',
       'จำนวนครั้งที่ตรวจพบทุจริต', 'บันทึกพฤติกรรมทุจริต',
       'หน่วยที่ 1', 'หน่วยที่ 2', 'หน่วยที่ 3', 'หน่วยที่ 4', 'หน่วยที่ 5'
@@ -102,6 +110,7 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({ onBack }) =>
     const rows = filtered.map((item, idx) => [
       idx + 1,
       item.created_at,
+      `"${formatDuration(item.duration_seconds)}"`,
       `"${item.full_name}"`,
       `"${item.student_id}"`,
       `"${item.grade_level}"`,
@@ -318,6 +327,7 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({ onBack }) =>
                 <th>ระดับชั้น/กลุ่ม</th>
                 <th style={{ textAlign: 'center' }}>คะแนนรวม</th>
                 <th style={{ textAlign: 'center' }}>การสลับหน้าจอ</th>
+                <th>เวลาที่ใช้</th>
                 <th>เวลาที่ส่ง</th>
                 <th style={{ textAlign: 'center', width: '90px' }}>รายละเอียด</th>
               </tr>
@@ -369,6 +379,7 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({ onBack }) =>
                         </span>
                       )}
                     </td>
+                    <td style={{ color: '#787774', fontSize: '12px', whiteSpace: 'nowrap' }}>{formatDuration(item.duration_seconds)}</td>
                     <td style={{ color: '#787774', fontSize: '12px' }}>{item.created_at}</td>
                     <td style={{ textAlign: 'center' }}>
                       <button
