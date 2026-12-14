@@ -477,10 +477,12 @@ export function App() {
       {/* --- PAGE 1: NOTION FORM PAGE --- */}
       {step === 'register' && (
         <div>
-          <div className="notion-page-icon" style={{ display: 'inline-flex', alignItems: 'center' }}>
-            <FileEdit size={32} style={{ color: '#37352f' }} />
+          <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '20px' }}>
+            <div style={{ display: 'inline-flex', padding: '10px', background: '#f5f5f4', borderRadius: '6px', color: '#37352f', flexShrink: 0 }}>
+              <FileEdit size={24} />
+            </div>
+            <h1 className="notion-h1" style={{ marginBottom: 0 }}>แบบทดสอบออนไลน์</h1>
           </div>
-          <h1 className="notion-h1" style={{ marginBottom: '20px' }}>แบบทดสอบออนไลน์</h1>
 
           <div className="notion-callout">
             <span className="notion-callout-icon" style={{ display: 'inline-flex', alignItems: 'center' }}>
