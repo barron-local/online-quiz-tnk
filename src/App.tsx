@@ -159,14 +159,22 @@ export function App() {
       const isPrintScreen = e.key === 'PrintScreen' || e.keyCode === 44 || e.code === 'PrintScreen';
       const isSnippingTool = (e.key === 's' || e.key === 'S') && (e.metaKey || e.ctrlKey) && e.shiftKey;
       const isMacScreenshot = (e.metaKey && e.shiftKey && (e.key === '3' || e.key === '4' || e.key === '5'));
+      const isWinClipboard = (e.key === 'v' || e.key === 'V') && e.metaKey;
 
-      if (isPrintScreen || isSnippingTool || isMacScreenshot) {
+      if (isPrintScreen || isSnippingTool || isMacScreenshot || isWinClipboard) {
+        e.preventDefault();
         try {
           if (navigator.clipboard && navigator.clipboard.writeText) {
-            navigator.clipboard.writeText(''); // เคลียร์คลิปบอร์ดทันที ไม่ให้ติดภาพไป
+            navigator.clipboard.writeText(''); // เคลียร์คลิปบอร์ดทันที ไม่ให้ติดภาพหรือข้อความไป
           }
         } catch {}
-        logCheat('screenshot', 'บันทึกภาพหน้าจอ (Screenshot)', 'ตรวจพบคีย์ลัดจับภาพหน้าจอ (PrintScreen / Snipping Tool / Screenshot shortcut)');
+        logCheat(
+          'screenshot',
+          isWinClipboard ? 'เปิดประวัติคลิปบอร์ด (Win + V)' : 'บันทึกภาพหน้าจอ (Screenshot)',
+          isWinClipboard
+            ? 'กดคีย์ลัด Win + V เพื่อเปิดดูประวัติคลิปบอร์ด'
+            : 'ตรวจพบคีย์ลัดจับภาพหน้าจอ (PrintScreen / Snipping Tool / Screenshot shortcut)'
+        );
       }
 
       // ป้องกัน DevTools (F12, Ctrl+Shift+I, Ctrl+Shift+C, Ctrl+Shift+J, Ctrl+U)
