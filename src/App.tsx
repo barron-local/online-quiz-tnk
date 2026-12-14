@@ -86,6 +86,7 @@ export function App() {
   stepRef.current = step;
 
   const [isSplitScreen, setIsSplitScreen] = useState(false);
+  const [isFullscreenExited, setIsFullscreenExited] = useState(false);
 
   // Debounce ref ป้องกันการนับเบิ้ล (เช่น visibilitychange + blur ยิงพร้อมกันตอนสลับแท็บ)
   const lastCheatTimeRef = useRef<number>(0);
@@ -222,12 +223,27 @@ export function App() {
     };
     checkWindowSize();
 
+    // 6. ตรวจจับการออกจากโหมดเต็มจอ (Fullscreen) ระหว่างทำข้อสอบ
+    const handleFullscreenChange = () => {
+      if (stepRef.current !== 'quiz') {
+        setIsFullscreenExited(false);
+        return;
+      }
+      if (!document.fullscreenElement) {
+        setIsFullscreenExited(true);
+        logCheat('blur', 'ออกจากโหมดเต็มจอ (Fullscreen)', 'กด Esc หรือออกจากโหมดเต็มจอระหว่างทำข้อสอบ');
+      } else {
+        setIsFullscreenExited(false);
+      }
+    };
+
     document.addEventListener('visibilitychange', handleVisibilityChange);
     window.addEventListener('blur', handleWindowBlur);
     window.addEventListener('keydown', handleKeyDown);
     window.addEventListener('keyup', handleKeyUp);
     document.addEventListener('contextmenu', handleContextMenu);
     window.addEventListener('resize', checkWindowSize);
+    document.addEventListener('fullscreenchange', handleFullscreenChange);
 
     return () => {
       document.removeEventListener('visibilitychange', handleVisibilityChange);
@@ -236,6 +252,7 @@ export function App() {
       window.removeEventListener('keyup', handleKeyUp);
       document.removeEventListener('contextmenu', handleContextMenu);
       window.removeEventListener('resize', checkWindowSize);
+      document.removeEventListener('fullscreenchange', handleFullscreenChange);
     };
   }, []);
 
@@ -285,6 +302,13 @@ export function App() {
       alert('กรุณากรอกข้อมูลให้ครบทุกช่อง');
       return;
     }
+
+    // เข้าสู่โหมดเต็มจอทันทีในจังหวะที่ผู้ใช้กดปุ่ม
+    try {
+      if (document.documentElement.requestFullscreen && !document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(() => {});
+      }
+    } catch {}
 
     const shouldShuffle = await getShuffleQuestionsSetting();
     if (shouldShuffle) {
@@ -342,6 +366,12 @@ export function App() {
     recordCurrentQuestionTime();
     setShowConfirmModal(false);
     setIsSubmitting(true);
+    setIsFullscreenExited(false);
+    try {
+      if (document.fullscreenElement && document.exitFullscreen) {
+        document.exitFullscreen().catch(() => {});
+      }
+    } catch {}
 
     let correctTotal = 0;
     const unitScores = {
@@ -910,6 +940,47 @@ export function App() {
                 ปิดหน้าต่าง
               </button>
             </div>
+          </div>
+        </div>
+      )}
+
+      {/* FULLSCREEN EXITED BLOCKING OVERLAY */}
+      {step === 'quiz' && isFullscreenExited && (
+        <div className="notion-overlay" style={{ zIndex: 9998, backdropFilter: 'blur(8px)' }}>
+          <div className="notion-modal" style={{ maxWidth: '420px', padding: '24px', textAlign: 'center' }}>
+            <div style={{
+              width: '40px',
+              height: '40px',
+              borderRadius: '8px',
+              background: '#fef2f2',
+              border: '1px solid #fecaca',
+              display: 'inline-flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              color: '#dc2626',
+              marginBottom: '12px'
+            }}>
+              <AlertTriangle size={20} />
+            </div>
+            <h3 style={{ fontSize: '16px', fontWeight: 600, color: '#37352f', marginBottom: '8px' }}>
+              กรุณาทำข้อสอบในโหมดเต็มจอ (Fullscreen)
+            </h3>
+            <p style={{ fontSize: '13px', color: '#787774', lineHeight: 1.6, marginBottom: '20px' }}>
+              ระบบตรวจพบว่าคุณออกจากโหมดเต็มจอระหว่างทำแบบทดสอบ กรุณากดปุ่มด้านล่างเพื่อกลับเข้าสู่โหมดเต็มจอและทำข้อสอบต่อ
+            </p>
+            <button
+              type="button"
+              className="notion-btn-primary"
+              style={{ width: '100%', justifyContent: 'center', padding: '8px 16px' }}
+              onClick={() => {
+                try {
+                  document.documentElement.requestFullscreen?.().catch(() => {});
+                } catch {}
+                setIsFullscreenExited(false);
+              }}
+            >
+              กลับเข้าสู่โหมดเต็มจอเพื่อทำข้อสอบต่อ
+            </button>
           </div>
         </div>
       )}
