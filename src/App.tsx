@@ -40,6 +40,17 @@ export function App() {
   const [customRoom, setCustomRoom] = useState('');
   const [titlePrefix, setTitlePrefix] = useState('');
 
+  interface DirectoryStudent {
+    id: string;
+    first_name: string;
+    last_name: string;
+    level?: string;
+    group?: string;
+    status?: string;
+  }
+  const [studentDirectory, setStudentDirectory] = useState<DirectoryStudent[]>([]);
+  const [showSuggestions, setShowSuggestions] = useState(false);
+
   const [studentIdError, setStudentIdError] = useState<string | null>(null);
   const studentIdErrorTimeoutRef = useRef<NodeJS.Timeout | null>(null);
 
@@ -272,6 +283,18 @@ export function App() {
 
   const validTeacherPin = import.meta.env.VITE_TEACHER_PIN || '1234';
 
+  // ดึงรายชื่อนักเรียนสำหรับ Auto-Suggest
+  useEffect(() => {
+    fetch('https://kruaoffy.base44.app/api/apps/6a0ad4824f769646582e846a/entities/Student')
+      .then((res) => (res.ok ? res.json() : []))
+      .then((data) => {
+        if (Array.isArray(data)) {
+          setStudentDirectory(data.filter((s) => s.first_name && s.last_name));
+        }
+      })
+      .catch(() => {});
+  }, []);
+
   const handleTeacherLogin = (e: React.FormEvent) => {
     e.preventDefault();
     if (teacherPin.trim() === validTeacherPin.trim()) {
@@ -500,27 +523,115 @@ export function App() {
                   <User size={14} />
                   <span>ชื่อ - นามสกุล</span>
                 </div>
-                <div className="notion-property-value" style={{ display: 'flex', gap: '8px' }}>
-                  <select
-                    className="notion-text-input"
-                    style={{ width: 'auto', minWidth: '105px', flexShrink: 0, color: titlePrefix ? undefined : '#9b9a97' }}
-                    value={titlePrefix}
-                    onChange={(e) => setTitlePrefix(e.target.value)}
-                    required
-                  >
-                    <option value="" disabled style={{ color: '#9b9a97' }}>คำนำหน้า</option>
-                    <option value="นาย" style={{ color: '#37352f' }}>นาย</option>
-                    <option value="นางสาว" style={{ color: '#37352f' }}>นางสาว</option>
-                    <option value="นาง" style={{ color: '#37352f' }}>นาง</option>
-                  </select>
-                  <input
-                    type="text"
-                    className="notion-text-input"
-                    placeholder="กรอกชื่อ - นามสกุล"
-                    value={student.fullName}
-                    onChange={(e) => setStudent({ ...student, fullName: e.target.value })}
-                    required
-                  />
+                <div className="notion-property-value" style={{ position: 'relative' }}>
+                  <div style={{ display: 'flex', gap: '8px' }}>
+                    <select
+                      className="notion-text-input"
+                      style={{ width: 'auto', minWidth: '105px', flexShrink: 0, color: titlePrefix ? undefined : '#9b9a97' }}
+                      value={titlePrefix}
+                      onChange={(e) => setTitlePrefix(e.target.value)}
+                      required
+                    >
+                      <option value="" disabled style={{ color: '#9b9a97' }}>คำนำหน้า</option>
+                      <option value="นาย" style={{ color: '#37352f' }}>นาย</option>
+                      <option value="นางสาว" style={{ color: '#37352f' }}>นางสาว</option>
+                      <option value="นาง" style={{ color: '#37352f' }}>นาง</option>
+                    </select>
+                    <input
+                      type="text"
+                      className="notion-text-input"
+                      placeholder="กรอกชื่อ - นามสกุล"
+                      value={student.fullName}
+                      onFocus={() => setShowSuggestions(true)}
+                      onBlur={() => setTimeout(() => setShowSuggestions(false), 180)}
+                      onChange={(e) => {
+                        setStudent({ ...student, fullName: e.target.value });
+                        setShowSuggestions(true);
+                      }}
+                      required
+                    />
+                  </div>
+                  {showSuggestions && student.fullName.trim().length >= 1 && (() => {
+                    const q = student.fullName.trim().toLowerCase();
+                    const matches = studentDirectory
+                      .filter((s) => `${s.first_name} ${s.last_name}`.toLowerCase().includes(q))
+                      .slice(0, 6);
+                    if (matches.length === 0) return null;
+                    return (
+                      <div
+                        style={{
+                          position: 'absolute',
+                          top: '100%',
+                          left: 0,
+                          right: 0,
+                          marginTop: '4px',
+                          background: '#ffffff',
+                          border: '1px solid #d3d3d0',
+                          borderRadius: '4px',
+                          boxShadow: '0 8px 20px rgba(15, 15, 15, 0.1)',
+                          zIndex: 50,
+                          maxHeight: '220px',
+                          overflowY: 'auto',
+                        }}
+                      >
+                        {matches.map((s) => {
+                          const fullText = `${s.first_name} ${s.last_name}`;
+                          const normalizedLevel = (s.level || '').replace(/^(ปวช\.|ปวส\.)(\d)/, '$1 $2');
+                          const groupLabel = s.group ? `กลุ่ม ${s.group}` : '';
+                          return (
+                            <button
+                              key={s.id}
+                              type="button"
+                              onMouseDown={(e) => {
+                                e.preventDefault();
+                                const prefixMatch = s.first_name.match(/^(นางสาว|นาย|นาง)\s*/);
+                                const detectedPrefix = prefixMatch ? prefixMatch[1] : '';
+                                const cleanFirst = prefixMatch ? s.first_name.slice(prefixMatch[0].length).trim() : s.first_name.trim();
+                                if (detectedPrefix) setTitlePrefix(detectedPrefix);
+
+                                const standardGrades = ['ปวช. 1', 'ปวช. 2', 'ปวช. 3', 'ปวส. 1', 'ปวส. 2'];
+                                const nextGrade = standardGrades.includes(normalizedLevel) ? normalizedLevel : (normalizedLevel ? 'other' : student.gradeLevel);
+                                if (nextGrade === 'other') setCustomGrade(normalizedLevel);
+
+                                const standardRooms = ['กลุ่ม 1', 'กลุ่ม 2', 'กลุ่ม 3', 'กลุ่ม 4', 'กลุ่ม 5', 'กลุ่ม 6'];
+                                const nextRoom = standardRooms.includes(groupLabel) ? groupLabel : (groupLabel ? 'other' : student.room);
+                                if (nextRoom === 'other') setCustomRoom(s.group || '');
+
+                                setStudent((prev) => ({
+                                  ...prev,
+                                  fullName: `${cleanFirst} ${s.last_name}`.trim(),
+                                  gradeLevel: nextGrade,
+                                  room: nextRoom,
+                                }));
+                                setShowSuggestions(false);
+                              }}
+                              style={{
+                                width: '100%',
+                                textAlign: 'left',
+                                padding: '8px 12px',
+                                background: 'transparent',
+                                border: 'none',
+                                borderBottom: '1px solid #f3f3f2',
+                                cursor: 'pointer',
+                                display: 'flex',
+                                justifyContent: 'space-between',
+                                alignItems: 'center',
+                                fontSize: '13px',
+                                color: '#37352f',
+                              }}
+                              onMouseEnter={(e) => (e.currentTarget.style.background = '#f7f6f3')}
+                              onMouseLeave={(e) => (e.currentTarget.style.background = 'transparent')}
+                            >
+                              <span style={{ fontWeight: 500 }}>{fullText}</span>
+                              <span style={{ fontSize: '11px', color: '#787774' }}>
+                                {normalizedLevel} {groupLabel}
+                              </span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    );
+                  })()}
                 </div>
               </div>
 
