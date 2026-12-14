@@ -6,6 +6,7 @@ import {
   saveSubmissionToDB 
 } from './sheetService';
 import { getShuffleQuestionsSetting, getShuffleChoicesSetting } from './tursoClient';
+import studentsFallback from './studentsFallback.json';
 import { ShapeIcon } from './ShapeIcon';
 import { TeacherDashboard } from './TeacherDashboard';
 import { 
@@ -48,7 +49,7 @@ export function App() {
     group?: string;
     status?: string;
   }
-  const [studentDirectory, setStudentDirectory] = useState<DirectoryStudent[]>([]);
+  const [studentDirectory, setStudentDirectory] = useState<DirectoryStudent[]>(studentsFallback);
   const [showSuggestions, setShowSuggestions] = useState(false);
 
   const [studentIdError, setStudentIdError] = useState<string | null>(null);
