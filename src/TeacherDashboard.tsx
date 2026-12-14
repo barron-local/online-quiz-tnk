@@ -205,56 +205,6 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({ onBack }) =>
             <Download size={13} />
             <span>ดาวน์โหลด CSV</span>
           </button>
-
-          {selectedIds.length > 0 && (
-            <button
-              type="button"
-              className="notion-btn-ghost"
-              disabled={isDeleting}
-              onClick={async () => {
-                if (!window.confirm(`ยืนยันการลบข้อมูลที่เลือก ${selectedIds.length} รายการใช่หรือไม่?`)) return;
-                setIsDeleting(true);
-                try {
-                  await deleteSubmissionsByIds(selectedIds);
-                  setSelectedIds([]);
-                  await fetchData();
-                } catch (err) {
-                  console.error('Delete selected error:', err);
-                } finally {
-                  setIsDeleting(false);
-                }
-              }}
-              style={{ borderColor: '#fecaca', backgroundColor: '#fef2f2', color: '#dc2626', fontWeight: 500 }}
-            >
-              <Trash2 size={13} />
-              <span>ลบที่เลือก ({selectedIds.length})</span>
-            </button>
-          )}
-
-          {submissions.length > 0 && (
-            <button
-              type="button"
-              className="notion-btn-ghost"
-              disabled={isDeleting}
-              onClick={async () => {
-                if (!window.confirm('ยืนยันการลบข้อมูลผลสอบทั้งหมดใช่หรือไม่? การกระทำนี้ไม่สามารถย้อนกลับได้')) return;
-                setIsDeleting(true);
-                try {
-                  await deleteAllSubmissions();
-                  setSelectedIds([]);
-                  await fetchData();
-                } catch (err) {
-                  console.error('Delete all error:', err);
-                } finally {
-                  setIsDeleting(false);
-                }
-              }}
-              style={{ borderColor: '#fecaca', color: '#dc2626' }}
-            >
-              <Trash2 size={13} />
-              <span>ลบทั้งหมด</span>
-            </button>
-          )}
         </div>
       </div>
 
@@ -358,6 +308,64 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({ onBack }) =>
           </select>
         )}
       </div>
+
+      {/* Table Action Bar */}
+      {submissions.length > 0 && (
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px', flexWrap: 'wrap', gap: '8px' }}>
+          <div style={{ fontSize: '12px', color: '#787774' }}>
+            {selectedIds.length > 0 ? `เลือกแล้ว ${selectedIds.length} รายการ` : `แสดง ${filtered.length} รายการ`}
+          </div>
+          <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
+            {selectedIds.length > 0 && (
+              <button
+                type="button"
+                className="notion-btn-ghost"
+                disabled={isDeleting}
+                onClick={async () => {
+                  if (!window.confirm(`ยืนยันการลบข้อมูลที่เลือก ${selectedIds.length} รายการใช่หรือไม่?`)) return;
+                  setIsDeleting(true);
+                  try {
+                    await deleteSubmissionsByIds(selectedIds);
+                    setSelectedIds([]);
+                    await fetchData();
+                  } catch (err) {
+                    console.error('Delete selected error:', err);
+                  } finally {
+                    setIsDeleting(false);
+                  }
+                }}
+                style={{ borderColor: '#fecaca', backgroundColor: '#fef2f2', color: '#dc2626', fontWeight: 500, whiteSpace: 'nowrap' }}
+              >
+                <Trash2 size={13} />
+                <span>ลบที่เลือก ({selectedIds.length})</span>
+              </button>
+            )}
+
+            <button
+              type="button"
+              className="notion-btn-ghost"
+              disabled={isDeleting}
+              onClick={async () => {
+                if (!window.confirm('ยืนยันการลบข้อมูลผลสอบทั้งหมดใช่หรือไม่? การกระทำนี้ไม่สามารถย้อนกลับได้')) return;
+                setIsDeleting(true);
+                try {
+                  await deleteAllSubmissions();
+                  setSelectedIds([]);
+                  await fetchData();
+                } catch (err) {
+                  console.error('Delete all error:', err);
+                } finally {
+                  setIsDeleting(false);
+                }
+              }}
+              style={{ borderColor: '#fecaca', color: '#dc2626', whiteSpace: 'nowrap' }}
+            >
+              <Trash2 size={13} />
+              <span>ลบทั้งหมด</span>
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* Database Table */}
       {loading ? (
