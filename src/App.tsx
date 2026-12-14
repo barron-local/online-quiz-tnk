@@ -5,6 +5,7 @@ import {
   type QuizSubmission, 
   saveSubmissionToDB 
 } from './sheetService';
+import { getShuffleQuestionsSetting } from './tursoClient';
 import { ShapeIcon } from './ShapeIcon';
 import { TeacherDashboard } from './TeacherDashboard';
 import { 
@@ -42,6 +43,7 @@ export function App() {
   const studentIdErrorTimeoutRef = useRef<NodeJS.Timeout | null>(null);
 
   const [currentIndex, setCurrentIndex] = useState(0);
+  const [quizQuestions, setQuizQuestions] = useState(QUESTIONS_DATA);
   const [userAnswers, setUserAnswers] = useState<Record<number, 'ก' | 'ข' | 'ค' | 'ง'>>({});
   const [showConfirmModal, setShowConfirmModal] = useState(false);
   const [showGridModal, setShowGridModal] = useState(false);
@@ -236,7 +238,7 @@ export function App() {
     }
   };
 
-  const handleStartQuiz = (e: React.FormEvent) => {
+  const handleStartQuiz = async (e: React.FormEvent) => {
     e.preventDefault();
     const finalGrade = student.gradeLevel === 'other' ? customGrade.trim() : student.gradeLevel.trim();
     const finalRoom = student.room === 'other' ? customRoom.trim() : student.room.trim();
@@ -245,6 +247,19 @@ export function App() {
       alert('กรุณากรอกข้อมูลให้ครบทุกช่อง');
       return;
     }
+
+    const shouldShuffle = await getShuffleQuestionsSetting();
+    if (shouldShuffle) {
+      const shuffled = [...QUESTIONS_DATA];
+      for (let i = shuffled.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+      }
+      setQuizQuestions(shuffled);
+    } else {
+      setQuizQuestions(QUESTIONS_DATA);
+    }
+
     setStudent(prev => ({ ...prev, gradeLevel: finalGrade, room: finalRoom }));
     setTabSwitchCount(0);
     setCheatLogs([]);
@@ -253,7 +268,7 @@ export function App() {
   };
 
   const handleSelectOption = (optionKey: 'ก' | 'ข' | 'ค' | 'ง') => {
-    const currentQ = QUESTIONS_DATA[currentIndex];
+    const currentQ = quizQuestions[currentIndex];
     setUserAnswers((prev) => {
       const updated = { ...prev };
       if (updated[currentQ.id] === optionKey) {
@@ -335,7 +350,7 @@ export function App() {
     await saveSubmissionToDB(submission);
   };
 
-  const currentQ = QUESTIONS_DATA[currentIndex];
+  const currentQ = quizQuestions[currentIndex];
 
   return (
     <div className="notion-doc">
@@ -539,7 +554,7 @@ export function App() {
               <span>{student.gradeLevel} กลุ่ม {student.room}</span>
             </div>
             <div>
-              ข้อ {currentQ.id} จาก {QUESTIONS_DATA.length}
+              ข้อ {currentIndex + 1} จาก {quizQuestions.length}
             </div>
           </div>
 
@@ -547,7 +562,7 @@ export function App() {
           <div className="notion-progress-line">
             <div
               className="notion-progress-bar"
-              style={{ width: `${(answeredCount / QUESTIONS_DATA.length) * 100}%` }}
+              style={{ width: `${(answeredCount / quizQuestions.length) * 100}%` }}
             />
           </div>
 
@@ -558,7 +573,7 @@ export function App() {
 
           {/* Question Title */}
           <h2 style={{ fontSize: '18px', fontWeight: 600, color: '#37352f', margin: '8px 0 16px', lineHeight: 1.5 }}>
-            {currentQ.id}. {currentQ.question}
+            {currentIndex + 1}. {currentQ.question}
           </h2>
 
           {/* Clean Option List */}
@@ -803,7 +818,7 @@ export function App() {
             </div>
 
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(36px, 1fr))', gap: '6px', maxHeight: '300px', overflowY: 'auto', marginBottom: '16px' }}>
-              {QUESTIONS_DATA.map((q, idx) => {
+              {quizQuestions.map((q, idx) => {
                 const isAnswered = !!userAnswers[q.id];
                 const isCurrent = idx === currentIndex;
                 return (
@@ -825,7 +840,7 @@ export function App() {
                       setShowGridModal(false);
                     }}
                   >
-                    {q.id}
+                    {idx + 1}
                   </button>
                 );
               })}

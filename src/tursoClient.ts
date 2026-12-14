@@ -68,6 +68,13 @@ export async function initTursoSchema() {
       // คอลัมน์มีอยู่แล้ว ข้ามได้
     }
 
+    await turso.execute(`
+      CREATE TABLE IF NOT EXISTS quiz_settings (
+        key TEXT PRIMARY KEY,
+        value TEXT NOT NULL
+      )
+    `);
+
     console.log('Turso schema initialized & verified.');
   } catch (err) {
     console.error('Failed to init Turso schema:', err);
@@ -130,4 +137,26 @@ export async function getAllSubmissions(): Promise<SubmissionRecord[]> {
     tab_switch_count: Number(row.tab_switch_count || 0),
     cheat_log: String(row.cheat_log || 'ปกติ (ไม่มีพฤติกรรมน่าสงสัย)')
   }));
+}
+
+export async function getShuffleQuestionsSetting(): Promise<boolean> {
+  try {
+    await initTursoSchema();
+    const res = await turso.execute({
+      sql: "SELECT value FROM quiz_settings WHERE key = 'shuffle_questions'",
+      args: [],
+    });
+    return res.rows[0]?.value === 'true';
+  } catch (err) {
+    console.error('Failed to get shuffle setting:', err);
+    return false;
+  }
+}
+
+export async function setShuffleQuestionsSetting(enabled: boolean): Promise<void> {
+  await initTursoSchema();
+  await turso.execute({
+    sql: "INSERT OR REPLACE INTO quiz_settings (key, value) VALUES ('shuffle_questions', ?)",
+    args: [enabled ? 'true' : 'false'],
+  });
 }

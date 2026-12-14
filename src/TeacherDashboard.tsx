@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { getAllSubmissions, type SubmissionRecord } from './tursoClient';
+import { getAllSubmissions, getShuffleQuestionsSetting, setShuffleQuestionsSetting, type SubmissionRecord } from './tursoClient';
 import { 
   Search, 
   RefreshCw, 
@@ -12,7 +12,8 @@ import {
   FileSpreadsheet,
   AlertTriangle,
   ShieldAlert,
-  ShieldCheck
+  ShieldCheck,
+  Shuffle
 } from 'lucide-react';
 
 interface TeacherDashboardProps {
@@ -25,6 +26,8 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({ onBack }) =>
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedRoom, setSelectedRoom] = useState('all');
   const [selectedStudent, setSelectedStudent] = useState<SubmissionRecord | null>(null);
+  const [shuffleQuestions, setShuffleQuestions] = useState(false);
+  const [savingShuffle, setSavingShuffle] = useState(false);
 
   // ป้องกัน race condition และ network overlap
   const isFetchingRef = useRef(false);
@@ -53,6 +56,7 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({ onBack }) =>
 
   useEffect(() => {
     fetchData();
+    getShuffleQuestionsSetting().then(setShuffleQuestions);
     // อัปเดตทุก 1 วินาทีแบบ Silent Background ไม่หน่วง ไม่กระพริบ และไม่ชนกับ Cursor/Mouse
     const interval = setInterval(() => {
       fetchData(true);
@@ -134,7 +138,36 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({ onBack }) =>
           <span>กลับหน้าแบบทดสอบ</span>
         </button>
 
-        <div style={{ display: 'flex', gap: '8px' }}>
+        <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+          <button
+            type="button"
+            className="notion-btn-ghost"
+            disabled={savingShuffle}
+            onClick={async () => {
+              const nextVal = !shuffleQuestions;
+              setShuffleQuestions(nextVal);
+              setSavingShuffle(true);
+              try {
+                await setShuffleQuestionsSetting(nextVal);
+              } catch (err) {
+                console.error('Failed to update shuffle setting:', err);
+                setShuffleQuestions(!nextVal);
+              } finally {
+                setSavingShuffle(false);
+              }
+            }}
+            style={{
+              backgroundColor: shuffleQuestions ? '#ebf5fe' : undefined,
+              borderColor: shuffleQuestions ? '#2383e2' : undefined,
+              color: shuffleQuestions ? '#2383e2' : undefined,
+              fontWeight: shuffleQuestions ? 600 : 400,
+            }}
+            title="เปิด/ปิดการสลับลำดับข้อสอบที่แจกให้นักเรียน"
+          >
+            <Shuffle size={13} />
+            <span>สลับโจทย์: {shuffleQuestions ? 'เปิด' : 'ปิด'}</span>
+          </button>
+
           <button
             type="button"
             className="notion-btn-ghost"
