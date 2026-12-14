@@ -145,17 +145,18 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({ onBack }) =>
   return (
     <div>
       {/* Top Bar */}
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px' }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px', marginBottom: '24px' }}>
         <button
           type="button"
           className="notion-btn-ghost"
+          style={{ whiteSpace: 'nowrap', flexShrink: 0 }}
           onClick={onBack}
         >
           <ArrowLeft size={14} />
           <span>กลับหน้าแบบทดสอบ</span>
         </button>
 
-        <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+        <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'flex-end' }}>
           <button
             type="button"
             className="notion-btn-ghost"
