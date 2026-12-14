@@ -436,7 +436,7 @@ export function App() {
   const currentQ = quizQuestions[currentIndex];
 
   return (
-    <div className="notion-doc">
+    <div className="notion-doc" style={step === 'teacher' ? { maxWidth: '1160px' } : undefined}>
       {/* Notion Breadcrumb & Page Tools */}
       <div className="notion-topbar">
         <div className="notion-breadcrumbs">
