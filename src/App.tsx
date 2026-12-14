@@ -207,7 +207,8 @@ export function App() {
         return;
       }
       const isDesktop = window.screen.availWidth >= 1024;
-      if (isDesktop && window.innerWidth < window.screen.availWidth * 0.75) {
+      // ใช้ outerWidth แทน innerWidth เพื่อไม่ให้การซูมหน้าจอ (Ctrl + Scroll) ทำให้ค่าเพี้ยนเป็น Split-Screen
+      if (isDesktop && window.outerWidth < window.screen.availWidth * 0.75) {
         setIsSplitScreen(true);
         if (stepRef.current === 'quiz') {
           logCheat('blur', 'ย่อขนาดหรือแบ่งหน้าจอ (Split-Screen)', 'ตรวจพบการย่อขนาดหน้าต่างข้อสอบให้แคบกว่าปกติ (อาจเปิด 2 หน้าจอ)');
