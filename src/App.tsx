@@ -264,12 +264,19 @@ export function App() {
   const [showTeacherLogin, setShowTeacherLogin] = useState(false);
   const [teacherPin, setTeacherPin] = useState('');
   const [pinError, setPinError] = useState(false);
+  const [notFoundPath, setNotFoundPath] = useState<string | null>(null);
 
   // ตรวจจับ URL /teacher หรือ #teacher อัตโนมัติ
   useEffect(() => {
     const checkPath = () => {
       const path = window.location.pathname;
       const hash = window.location.hash;
+      const isValidPath = path === '/' || path === '/teacher' || path === '/teacher/';
+      if (!isValidPath) {
+        setNotFoundPath(path);
+        return;
+      }
+      setNotFoundPath(null);
       if (path === '/teacher' || path === '/teacher/' || hash === '#teacher') {
         setShowTeacherLogin(true);
       }
@@ -465,6 +472,124 @@ export function App() {
 
   const currentQ = quizQuestions[currentIndex];
 
+  if (notFoundPath) {
+    return (
+      <div className="notion-doc">
+        <div className="notion-topbar">
+          <div className="notion-breadcrumbs">
+            <span>แบบทดสอบออนไลน์</span>
+            <span className="sep">/</span>
+            <span className="current">404</span>
+          </div>
+        </div>
+
+        <div
+          style={{
+            minHeight: '62vh',
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            justifyContent: 'center',
+            textAlign: 'center',
+            maxWidth: '460px',
+            margin: '0 auto',
+          }}
+        >
+          <style>{`
+            @keyframes plugLeftBob {
+              0%, 100% { transform: translate(0px, 0px) rotate(0deg); }
+              50% { transform: translate(2px, -2px) rotate(2deg); }
+            }
+            @keyframes plugRightBob {
+              0%, 100% { transform: translate(0px, 0px) rotate(0deg); }
+              50% { transform: translate(-2px, 2px) rotate(-2deg); }
+            }
+            @keyframes sparkTwinkle {
+              0%, 100% { opacity: 0.15; transform: scale(0.8); }
+              50% { opacity: 0.85; transform: scale(1.1); }
+            }
+          `}</style>
+          <svg
+            width="160"
+            height="64"
+            viewBox="0 0 160 64"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+            style={{ margin: '0 auto 20px', display: 'block' }}
+            aria-hidden="true"
+          >
+            {/* Left cord + classic plug */}
+            <g style={{ animation: 'plugLeftBob 2.6s ease-in-out infinite', transformOrigin: '42px 32px' }}>
+              <path d="M4 34C12 34 14 28 22 28C26 28 28 32 32 32" stroke="#9b9a97" strokeWidth="2.5" strokeLinecap="round" />
+              {/* Strain relief */}
+              <rect x="31" y="28" width="6" height="8" rx="1.5" fill="#e9e9e7" stroke="#37352f" strokeWidth="1.75" />
+              {/* Plug body (flat right face, rounded left back) */}
+              <path d="M37 21H54C56.2 21 58 22.8 58 25V39C58 41.2 56.2 43 54 43H37C35.9 43 35 42.1 35 41V23C35 21.9 35.9 21 37 21Z" fill="#f7f6f3" stroke="#37352f" strokeWidth="2" />
+              {/* Two metal prongs */}
+              <rect x="58" y="25" width="11" height="3.5" rx="1.5" fill="#37352f" />
+              <rect x="58" y="35.5" width="11" height="3.5" rx="1.5" fill="#37352f" />
+            </g>
+
+            {/* Tiny center spark */}
+            <g style={{ animation: 'sparkTwinkle 1.8s ease-in-out infinite', transformOrigin: '80px 32px' }}>
+              <path d="M80 20V24M80 40V44M75 32H85" stroke="#d3d3d0" strokeWidth="1.75" strokeLinecap="round" />
+            </g>
+
+            {/* Right socket + cord */}
+            <g style={{ animation: 'plugRightBob 2.6s ease-in-out infinite', transformOrigin: '116px 32px' }}>
+              {/* Socket body */}
+              <rect x="92" y="19" width="28" height="26" rx="5" fill="#f7f6f3" stroke="#37352f" strokeWidth="2" />
+              {/* Two socket holes */}
+              <circle cx="101" cy="27" r="2" fill="#37352f" />
+              <circle cx="101" cy="37" r="2" fill="#37352f" />
+              {/* Strain relief + cord */}
+              <rect x="120" y="28" width="6" height="8" rx="1.5" fill="#e9e9e7" stroke="#37352f" strokeWidth="1.75" />
+              <path d="M126 32C132 32 134 36 140 36C147 36 149 28 156 28" stroke="#9b9a97" strokeWidth="2.5" strokeLinecap="round" />
+            </g>
+          </svg>
+          <div
+            style={{
+              display: 'inline-block',
+              fontSize: '12px',
+              fontWeight: 600,
+              letterSpacing: '0.04em',
+              color: '#787774',
+              background: '#f7f6f3',
+              border: '1px solid #e9e9e7',
+              padding: '2px 8px',
+              borderRadius: '4px',
+              marginBottom: '16px',
+            }}
+          >
+            404 · PAGE NOT FOUND
+          </div>
+
+          <h1 className="notion-h1" style={{ fontSize: '26px', marginBottom: '10px' }}>
+            ไม่พบหน้าที่คุณต้องการ
+          </h1>
+          <p style={{ fontSize: '14.5px', color: '#787774', lineHeight: 1.6, marginBottom: '24px' }}>
+            ไม่มีเส้นทาง{' '}
+            <code style={{ background: '#f7f6f3', padding: '2px 6px', borderRadius: '4px', color: '#37352f', fontSize: '13px' }}>
+              {notFoundPath}
+            </code>{' '}
+            อยู่ในระบบ กรุณาตรวจสอบลิงก์หรือกลับไปยังหน้าหลักเพื่อเริ่มทำแบบทดสอบ
+          </p>
+
+          <button
+            type="button"
+            className="notion-btn-primary"
+            onClick={() => {
+              window.history.pushState({}, '', '/');
+              setNotFoundPath(null);
+            }}
+          >
+            กลับหน้าหลัก
+          </button>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="notion-doc" style={step === 'teacher' ? { maxWidth: '1160px' } : undefined}>
       {/* Notion Breadcrumb & Page Tools */}
@@ -599,12 +724,12 @@ export function App() {
                                 const nextRoom = standardRooms.includes(groupLabel) ? groupLabel : (groupLabel ? 'other' : student.room);
                                 if (nextRoom === 'other') setCustomRoom(s.group || '');
 
-                                const isPvs1Room1 =
-                                  (s.level || '').replace(/\s+/g, '') === 'ปวส.1' &&
-                                  String(s.group || '').trim() === '1' &&
-                                  typeof s.student_number === 'number';
-                                const computedStudentId = isPvs1Room1
-                                  ? `693190100${String(s.student_number).padStart(2, '0')}`
+                                const isPvs1 = (s.level || '').replace(/\s+/g, '') === 'ปวส.1';
+                                const pvs1GroupOffsets: Record<string, number> = { '1': 0, '2': 15, '3': 30 };
+                                const groupKey = String(s.group || '').trim();
+                                const hasPvs1Offset = isPvs1 && groupKey in pvs1GroupOffsets && typeof s.student_number === 'number';
+                                const computedStudentId = hasPvs1Offset
+                                  ? `693190100${String(pvs1GroupOffsets[groupKey] + s.student_number!).padStart(2, '0')}`
                                   : undefined;
 
                                 if (computedStudentId) setStudentIdError(null);

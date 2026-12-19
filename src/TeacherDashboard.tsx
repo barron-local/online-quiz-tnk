@@ -39,6 +39,10 @@ interface TeacherDashboardProps {
 export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({ onBack }) => {
   const [exportClassFilter, setExportClassFilter] = useState<string>('ALL');
   const [showExportModal, setShowExportModal] = useState(false);
+  const [exportMaxScoreInput, setExportMaxScoreInput] = useState<string>('');
+  const [exportRoundingMode, setExportRoundingMode] = useState<'exact' | 'round' | 'floor'>('exact');
+  const [exportScoreOnlyNumber, setExportScoreOnlyNumber] = useState<boolean>(false);
+  const [copiedSheets, setCopiedSheets] = useState<boolean>(false);
   const [selectedExportCols, setSelectedExportCols] = useState<ExportColKey[]>(
     EXPORT_COLUMNS.map((c) => c.key)
   );
@@ -175,7 +179,21 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({ onBack }) =>
       case 'full_name': return item.full_name;
       case 'grade_level': return item.grade_level;
       case 'room': return item.room;
-      case 'total_score': return `${item.total_score}/50`;
+      case 'total_score': {
+        const parsedMax = Number(exportMaxScoreInput);
+        const targetMax = exportMaxScoreInput.trim() !== '' && parsedMax > 0 ? parsedMax : 50;
+        if (targetMax === 50) {
+          return exportScoreOnlyNumber ? item.total_score : `${item.total_score}/50`;
+        }
+        const raw = (item.total_score / 50) * targetMax;
+        const scaled =
+          exportRoundingMode === 'round'
+            ? Math.round(raw)
+            : exportRoundingMode === 'floor'
+            ? Math.floor(raw)
+            : Number(raw.toFixed(2));
+        return exportScoreOnlyNumber ? scaled : `${scaled}/${targetMax}`;
+      }
       case 'percentage': return `${item.percentage}%`;
       case 'units': return `${item.unit1_score}/${item.unit2_score}/${item.unit3_score}/${item.unit4_score}/${item.unit5_score}`;
       case 'duration': return formatDuration(item.duration_seconds);
@@ -251,6 +269,22 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({ onBack }) =>
     const workbook = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(workbook, worksheet, 'คะแนนสอบ');
     XLSX.writeFile(workbook, `คะแนนสอบ_${exportFileSuffix}.xlsx`);
+  };
+
+  const copyForGoogleSheets = async () => {
+    if (exportTargets.length === 0) return;
+    const headers = getExportHeaders();
+    const rows = exportTargets.map((item, idx) =>
+      getExportRowValues(item, idx).map((val) => String(val).replace(/\t|\r?\n/g, ' '))
+    );
+    const tsv = [headers.join('\t'), ...rows.map((r) => r.join('\t'))].join('\n');
+    try {
+      await navigator.clipboard.writeText(tsv);
+      setCopiedSheets(true);
+      setTimeout(() => setCopiedSheets(false), 2500);
+    } catch (err) {
+      console.error('Copy failed:', err);
+    }
   };
 
   return (
@@ -617,7 +651,7 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({ onBack }) =>
                   <span style={{ color: '#d3d3d0' }}>|</span>
                   <span>{selectedStudent.grade_level}</span>
                   <span style={{ color: '#d3d3d0' }}>|</span>
-                  <span>กลุ่ม {selectedStudent.room}</span>
+                  <span>{selectedStudent.room}</span>
                   <span style={{ color: '#d3d3d0' }}>|</span>
                   <span style={{ color: '#9b9a97' }}>ส่งเมื่อ {selectedStudent.created_at}</span>
                 </div>
@@ -642,10 +676,10 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({ onBack }) =>
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '4px' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontWeight: 600, fontSize: '13px', color: (selectedStudent.tab_switch_count || 0) > 0 ? '#b91c1c' : '#166534' }}>
                   {(selectedStudent.tab_switch_count || 0) > 0 ? <ShieldAlert size={16} /> : <ShieldCheck size={16} />}
-                  <span>รายงานการตรวจจับพฤติกรรม (Anti-Cheat Report)</span>
+                  <span>รายงานการตรวจจับพฤติกรรม</span>
                 </div>
                 <span style={{ fontSize: '12px', fontWeight: 600, color: (selectedStudent.tab_switch_count || 0) > 0 ? '#dc2626' : '#16a34a' }}>
-                  {(selectedStudent.tab_switch_count || 0) > 0 ? `พบพฤติกรรมน่าสงสัย ${selectedStudent.tab_switch_count} ครั้ง` : 'ปกติ (ไม่พบพฤติกรรมทุจริต)'}
+                  {(selectedStudent.tab_switch_count || 0) > 0 ? `พบพฤติกรรมน่าสงสัย ${selectedStudent.tab_switch_count} ครั้ง` : 'ปกติ'}
                 </span>
               </div>
               
@@ -1010,6 +1044,69 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({ onBack }) =>
               })}
             </div>
 
+            {/* Score Scaling / Full Score Converter */}
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '8px', marginBottom: '12px', padding: '8px 12px', background: '#f7f6f3', border: '1px solid #e9e9e7', borderRadius: '6px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <span style={{ fontSize: '12.5px', color: '#37352f', fontWeight: 500 }}>
+                  แปลงคะแนนเต็ม:
+                </span>
+                <input
+                  type="number"
+                  min={1}
+                  max={1000}
+                  placeholder="50"
+                  value={exportMaxScoreInput}
+                  onChange={(e) => setExportMaxScoreInput(e.target.value)}
+                  style={{
+                    width: '72px',
+                    padding: '4px 8px',
+                    fontSize: '12.5px',
+                    border: '1px solid #d3d3d0',
+                    borderRadius: '4px',
+                    textAlign: 'center',
+                    background: '#ffffff',
+                  }}
+                  title="เว้นว่างไว้หากใช้คะแนนเต็ม 50 ตามเดิม"
+                />
+              </div>
+
+              <div style={{ display: 'flex', alignItems: 'center', gap: '10px', fontSize: '12px', color: '#37352f' }}>
+                {(
+                  [
+                    { key: 'exact', label: 'มีทศนิยม' },
+                    { key: 'round', label: 'ปัดเศษ' },
+                    { key: 'floor', label: 'ไม่เอาเศษ' },
+                  ] as const
+                ).map((opt) => (
+                  <label
+                    key={opt.key}
+                    style={{ display: 'flex', alignItems: 'center', gap: '4px', cursor: 'pointer', userSelect: 'none' }}
+                  >
+                    <input
+                      type="radio"
+                      name="exportRoundingMode"
+                      checked={exportRoundingMode === opt.key}
+                      onChange={() => setExportRoundingMode(opt.key)}
+                      style={{ accentColor: '#37352f', cursor: 'pointer', margin: 0 }}
+                    />
+                    <span>{opt.label}</span>
+                  </label>
+                ))}
+                <label
+                  style={{ display: 'flex', alignItems: 'center', gap: '4px', cursor: 'pointer', userSelect: 'none', paddingLeft: '8px', borderLeft: '1px solid #d3d3d0' }}
+                  title="ส่งออกเฉพาะตัวเลข (เช่น 48) เพื่อให้เอาไปคำนวณสูตรใน Google Sheets / Excel ได้ทันที"
+                >
+                  <input
+                    type="checkbox"
+                    checked={exportScoreOnlyNumber}
+                    onChange={(e) => setExportScoreOnlyNumber(e.target.checked)}
+                    style={{ accentColor: '#37352f', cursor: 'pointer', margin: 0 }}
+                  />
+                  <span>ตัวเลขล้วน</span>
+                </label>
+              </div>
+            </div>
+
             {/* Live Exact Preview Table */}
             <div style={{ fontSize: '12.5px', fontWeight: 600, color: '#37352f', marginBottom: '6px' }}>
               ตัวอย่างข้อมูลที่จะส่งออก (Preview)
@@ -1045,7 +1142,20 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({ onBack }) =>
               )}
             </div>
 
-            <div style={{ display: 'flex', gap: '10px', justifyContent: 'flex-end', borderTop: '1px solid #e9e9e7', paddingTop: '16px' }}>
+            <div style={{ display: 'flex', gap: '10px', justifyContent: 'flex-end', flexWrap: 'wrap', borderTop: '1px solid #e9e9e7', paddingTop: '16px' }}>
+              <button
+                type="button"
+                className="notion-btn-ghost"
+                disabled={exportTargets.length === 0}
+                onClick={copyForGoogleSheets}
+                style={{
+                  border: copiedSheets ? '1px solid #16a34a' : '1px solid #e0e0de',
+                  color: copiedSheets ? '#16a34a' : undefined,
+                  background: copiedSheets ? '#f0fdf4' : undefined,
+                }}
+              >
+                <span>{copiedSheets ? '✓ คัดลอกแล้ว (Ctrl+V ใน Google Sheets ได้เลย)' : 'คัดลอกลง Google Sheets'}</span>
+              </button>
               <button
                 type="button"
                 className="notion-btn-ghost"
