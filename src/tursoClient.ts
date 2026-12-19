@@ -210,3 +210,11 @@ export async function deleteAllSubmissions(): Promise<void> {
   await initTursoSchema();
   await turso.execute('DELETE FROM quiz_submissions');
 }
+
+export async function clearSubmissionCheatStatus(id: number): Promise<void> {
+  await initTursoSchema();
+  await turso.execute({
+    sql: "UPDATE quiz_submissions SET tab_switch_count = 0, cheat_log = '[]' WHERE id = ?",
+    args: [id],
+  });
+}

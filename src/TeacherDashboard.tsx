@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import * as XLSX from 'xlsx';
-import { getAllSubmissions, getShuffleQuestionsSetting, setShuffleQuestionsSetting, getShuffleChoicesSetting, setShuffleChoicesSetting, deleteSubmissionsByIds, deleteAllSubmissions, type SubmissionRecord } from './tursoClient';
+import { getAllSubmissions, getShuffleQuestionsSetting, setShuffleQuestionsSetting, getShuffleChoicesSetting, setShuffleChoicesSetting, deleteSubmissionsByIds, deleteAllSubmissions, clearSubmissionCheatStatus, type SubmissionRecord } from './tursoClient';
 import { 
   Search, 
   RefreshCw, 
@@ -678,9 +678,38 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({ onBack }) =>
                   {(selectedStudent.tab_switch_count || 0) > 0 ? <ShieldAlert size={16} /> : <ShieldCheck size={16} />}
                   <span>รายงานการตรวจจับพฤติกรรม</span>
                 </div>
-                <span style={{ fontSize: '12px', fontWeight: 600, color: (selectedStudent.tab_switch_count || 0) > 0 ? '#dc2626' : '#16a34a' }}>
-                  {(selectedStudent.tab_switch_count || 0) > 0 ? `พบพฤติกรรมน่าสงสัย ${selectedStudent.tab_switch_count} ครั้ง` : 'ปกติ'}
-                </span>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                  <span style={{ fontSize: '12px', fontWeight: 600, color: (selectedStudent.tab_switch_count || 0) > 0 ? '#dc2626' : '#16a34a' }}>
+                    {(selectedStudent.tab_switch_count || 0) > 0 ? `พบพฤติกรรมน่าสงสัย ${selectedStudent.tab_switch_count} ครั้ง` : 'ปกติ'}
+                  </span>
+                  {(selectedStudent.tab_switch_count || 0) > 0 && selectedStudent.id !== undefined && (
+                    <button
+                      type="button"
+                      className="notion-btn-ghost"
+                      style={{ padding: '2px 8px', fontSize: '11.5px', border: '1px solid #d3d3d0', background: '#ffffff' }}
+                      onClick={async () => {
+                        if (selectedStudent.id === undefined) return;
+                        try {
+                          await clearSubmissionCheatStatus(selectedStudent.id);
+                          setSubmissions((prev) =>
+                            prev.map((s) =>
+                              s.id === selectedStudent.id
+                                ? { ...s, tab_switch_count: 0, cheat_log: '[]' }
+                                : s
+                            )
+                          );
+                          setSelectedStudent((prev) =>
+                            prev ? { ...prev, tab_switch_count: 0, cheat_log: '[]' } : null
+                          );
+                        } catch (err) {
+                          console.error('Failed to clear cheat status:', err);
+                        }
+                      }}
+                    >
+                      ล้างสถานะเป็นปกติ
+                    </button>
+                  )}
+                </div>
               </div>
               
               <div style={{ fontSize: '12px', color: '#475569', marginTop: '8px' }}>

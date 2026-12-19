@@ -590,6 +590,98 @@ export function App() {
     );
   }
 
+  if (showTeacherLogin) {
+    return (
+      <div className="notion-doc">
+        <div className="notion-topbar">
+          <div className="notion-breadcrumbs">
+            <span>แบบทดสอบออนไลน์</span>
+            <span className="sep">/</span>
+            <span className="current">เข้าสู่ระบบครูผู้สอน</span>
+          </div>
+        </div>
+
+        <div
+          style={{
+            minHeight: '62vh',
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            justifyContent: 'center',
+          }}
+        >
+          <div
+            style={{
+              width: '100%',
+              maxWidth: '380px',
+              background: '#ffffff',
+              border: '1px solid #e9e9e7',
+              borderRadius: '8px',
+              padding: '28px 24px',
+              boxShadow: '0 4px 16px rgba(15, 15, 15, 0.04)',
+            }}
+          >
+            <div style={{ textAlign: 'center', marginBottom: '20px' }}>
+              <div style={{ display: 'inline-flex', padding: '10px', background: '#f7f6f3', borderRadius: '50%', marginBottom: '10px', border: '1px solid #e9e9e7' }}>
+                <Lock size={20} style={{ color: '#37352f' }} />
+              </div>
+              <h1 style={{ fontSize: '18px', fontWeight: 600, color: '#37352f', marginBottom: '4px' }}>
+                เข้าสู่ระบบสำหรับคุณครู
+              </h1>
+              <p style={{ fontSize: '13px', color: '#787774' }}>
+                กรุณากรอกรหัส PIN เพื่อเข้าสู่หน้ารายงานคะแนนสอบ
+              </p>
+            </div>
+
+            <form onSubmit={handleTeacherLogin}>
+              <div style={{ marginBottom: '18px' }}>
+                <input
+                  type="password"
+                  className="notion-text-input"
+                  style={{ border: '1px solid #d3d3d0', padding: '10px 12px', borderRadius: '4px', textAlign: 'center', fontSize: '16px', letterSpacing: '3px', width: '100%' }}
+                  placeholder="กรอกรหัส PIN"
+                  value={teacherPin}
+                  onChange={(e) => {
+                    setTeacherPin(e.target.value);
+                    setPinError(false);
+                  }}
+                  autoFocus
+                  required
+                />
+                {pinError && (
+                  <div style={{ color: '#dc2626', fontSize: '12px', marginTop: '6px', textAlign: 'center' }}>
+                    รหัส PIN ไม่ถูกต้อง
+                  </div>
+                )}
+              </div>
+
+              <div style={{ display: 'flex', justifyContent: 'space-between', gap: '8px' }}>
+                <button
+                  type="button"
+                  className="notion-btn-ghost"
+                  onClick={() => {
+                    window.history.pushState({}, '', '/');
+                    setShowTeacherLogin(false);
+                    setTeacherPin('');
+                    setPinError(false);
+                  }}
+                >
+                  กลับหน้าหลัก
+                </button>
+                <button
+                  type="submit"
+                  className="notion-btn-primary"
+                >
+                  เข้าสู่ระบบ
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="notion-doc" style={step === 'teacher' ? { maxWidth: '1160px' } : undefined}>
       {/* Notion Breadcrumb & Page Tools */}
@@ -1334,63 +1426,6 @@ export function App() {
         </div>
       )}
 
-      {/* TEACHER LOGIN MODAL */}
-      {showTeacherLogin && (
-        <div className="notion-overlay">
-          <div className="notion-modal" style={{ maxWidth: '380px' }}>
-            <div style={{ textAlign: 'center', marginBottom: '16px' }}>
-              <div style={{ display: 'inline-flex', padding: '10px', background: '#fbfbfa', borderRadius: '50%', marginBottom: '8px', border: '1px solid #e9e9e7' }}>
-                <Lock size={20} style={{ color: '#37352f' }} />
-              </div>
-              <h3 style={{ fontSize: '16px', fontWeight: 600 }}>เข้าสู่ระบบสำหรับคุณครู</h3>
-              <p style={{ fontSize: '13px', color: '#787774' }}>กรุณากรอกรหัสผ่านเพื่อดูรายงานคะแนนสอบ</p>
-            </div>
-
-            <form onSubmit={handleTeacherLogin}>
-              <div style={{ marginBottom: '16px' }}>
-                <input
-                  type="password"
-                  className="notion-text-input"
-                  style={{ border: '1px solid #d3d3d0', padding: '8px 12px', borderRadius: '4px', textAlign: 'center', fontSize: '16px', letterSpacing: '2px' }}
-                  placeholder="กรอกรหัสผ่าน"
-                  value={teacherPin}
-                  onChange={(e) => {
-                    setTeacherPin(e.target.value);
-                    setPinError(false);
-                  }}
-                  autoFocus
-                  required
-                />
-                {pinError && (
-                  <div style={{ color: '#dc2626', fontSize: '12px', marginTop: '6px', textAlign: 'center' }}>
-                    รหัสผ่านไม่ถูกต้อง
-                  </div>
-                )}
-              </div>
-
-              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px' }}>
-                <button
-                  type="button"
-                  className="notion-btn-ghost"
-                  onClick={() => {
-                    setShowTeacherLogin(false);
-                    setTeacherPin('');
-                    setPinError(false);
-                  }}
-                >
-                  ยกเลิก
-                </button>
-                <button
-                  type="submit"
-                  className="notion-btn-primary"
-                >
-                  เข้าสู่ระบบ
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
     </div>
   );
 }
