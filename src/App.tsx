@@ -1034,13 +1034,13 @@ export function App() {
       {step === 'quiz' && (
         <div style={{ userSelect: 'none' }}> {/* ป้องกันการลากคลุมดำเพื่อก็อปปี้โจทย์ */}
           {/* Header student status */}
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '13px', color: '#787774', marginBottom: '8px' }}>
-            <div>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', fontSize: '13px', color: '#787774', marginBottom: '8px' }}>
+            <div style={{ minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
               <span>{student.fullName}</span>
-              <span style={{ margin: '0 8px', color: '#e9e9e7' }}>|</span>
-              <span>{student.gradeLevel} กลุ่ม {student.room}</span>
+              <span style={{ margin: '0 6px', color: '#e9e9e7' }}>|</span>
+              <span>{student.gradeLevel} {student.room}</span>
             </div>
-            <div>
+            <div style={{ flexShrink: 0, whiteSpace: 'nowrap' }}>
               ข้อ {currentIndex + 1} จาก {quizQuestions.length}
             </div>
           </div>
