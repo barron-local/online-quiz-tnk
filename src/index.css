@@ -176,19 +176,16 @@ body {
   }
 
   .notion-nav-actions {
-    flex-direction: row;
-    align-items: stretch;
+    display: grid !important;
+    grid-template-columns: 1fr 1fr;
     gap: 10px;
   }
 
   .notion-nav-actions > button,
-  .notion-nav-actions > div {
-    flex: 1;
-    min-width: 0;
-  }
-
+  .notion-nav-actions > div,
   .notion-nav-actions > div > button {
     width: 100%;
+    min-width: 0;
   }
 
   .notion-nav-actions button {
