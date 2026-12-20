@@ -1386,6 +1386,7 @@ export function App() {
                   borderRadius: '6px',
                   padding: '8px 16px',
                   fontWeight: 500,
+                  cursor: 'pointer',
                 }}
                 onClick={() => setCancelConfirmStep(0)}
               >
