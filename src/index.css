@@ -176,12 +176,13 @@ body {
   }
 
   .notion-nav-actions {
-    flex-direction: column-reverse;
-    gap: 8px;
+    flex-direction: row;
+    gap: 10px;
   }
 
   .notion-nav-actions button {
-    width: 100%;
+    width: auto;
+    white-space: nowrap;
     justify-content: center;
   }
 }
