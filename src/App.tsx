@@ -77,6 +77,7 @@ export function App() {
   const [userAnswers, setUserAnswers] = useState<Record<number, 'ก' | 'ข' | 'ค' | 'ง'>>({});
   const [showConfirmModal, setShowConfirmModal] = useState(false);
   const [showGridModal, setShowGridModal] = useState(false);
+  const [cancelConfirmStep, setCancelConfirmStep] = useState<0 | 1 | 2>(0);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const [submissionResult, setSubmissionResult] = useState<QuizSubmission | null>(null);
@@ -799,14 +800,24 @@ export function App() {
 
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
           {step === 'quiz' && (
-            <button
-              type="button"
-              className="notion-btn-ghost"
-              onClick={() => setShowGridModal(true)}
-            >
+            <>
+              <button
+                type="button"
+                className="notion-btn-ghost"
+                onClick={() => setShowGridModal(true)}
+              >
               <Grid size={13} />
               <span>ข้อสอบ ({answeredCount}/50)</span>
             </button>
+            <button
+              type="button"
+              className="notion-btn-ghost"
+              style={{ color: '#dc2626' }}
+              onClick={() => setCancelConfirmStep(1)}
+            >
+              <span>ยกเลิก</span>
+            </button>
+            </>
           )}
         </div>
       </div>
@@ -1351,6 +1362,66 @@ export function App() {
       )}
 
       {/* GRID MODAL */}
+      {cancelConfirmStep > 0 && (
+        <div className="notion-overlay">
+          <div className="notion-modal" style={{ maxWidth: '400px' }}>
+            <div style={{ fontSize: '15px', fontWeight: 600, marginBottom: '8px', color: '#dc2626' }}>
+              {cancelConfirmStep === 1
+                ? 'ยกเลิกการทำข้อสอบ (ยืนยันครั้งที่ 1/2)'
+                : 'ยืนยันครั้งสุดท้าย (ยืนยันครั้งที่ 2/2)'}
+            </div>
+            <p style={{ fontSize: '13px', color: '#5c5b57', marginBottom: '16px', lineHeight: 1.5 }}>
+              {cancelConfirmStep === 1
+                ? 'คุณต้องการยกเลิกการทำข้อสอบและกลับไปหน้าแรกใช่หรือไม่?'
+                : 'คำตอบทั้งหมดที่ทำไว้และ Checkpoint จะถูกลบถาวร ไม่สามารถกู้คืนได้ ยืนยันที่จะยกเลิกหรือไม่?'}
+            </p>
+            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px' }}>
+              <button
+                type="button"
+                className="notion-btn-secondary"
+                onClick={() => setCancelConfirmStep(0)}
+              >
+                ทำข้อสอบต่อ
+              </button>
+              {cancelConfirmStep === 1 ? (
+                <button
+                  type="button"
+                  className="notion-btn-primary"
+                  style={{ backgroundColor: '#dc2626', borderColor: '#b91c1c' }}
+                  onClick={() => setCancelConfirmStep(2)}
+                >
+                  ยืนยัน (1/2)
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  className="notion-btn-primary"
+                  style={{ backgroundColor: '#b91c1c', borderColor: '#991b1b' }}
+                  onClick={() => {
+                    try {
+                      localStorage.removeItem('quiz_checkpoint_v1');
+                    } catch {}
+                    try {
+                      if (document.fullscreenElement && document.exitFullscreen) {
+                        document.exitFullscreen().catch(() => {});
+                      }
+                    } catch {}
+                    setUserAnswers({});
+                    setCurrentIndex(0);
+                    setTabSwitchCount(0);
+                    setCheatLogs([]);
+                    setCancelConfirmStep(0);
+                    setStep('register');
+                  }}
+                >
+                  ยืนยันยกเลิก (2/2)
+                </button>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+
       {showGridModal && (
         <div className="notion-overlay">
           <div className="notion-modal" style={{ maxWidth: '520px' }}>
