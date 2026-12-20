@@ -1379,6 +1379,14 @@ export function App() {
               <button
                 type="button"
                 className="notion-btn-secondary"
+                style={{
+                  backgroundColor: '#ffffff',
+                  color: '#37352f',
+                  border: '1px solid #d3d3d0',
+                  borderRadius: '6px',
+                  padding: '8px 16px',
+                  fontWeight: 500,
+                }}
                 onClick={() => setCancelConfirmStep(0)}
               >
                 ทำข้อสอบต่อ
