@@ -177,13 +177,28 @@ body {
 
   .notion-nav-actions {
     flex-direction: row;
+    align-items: stretch;
     gap: 10px;
   }
 
+  .notion-nav-actions > button,
+  .notion-nav-actions > div {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .notion-nav-actions > div > button {
+    width: 100%;
+  }
+
   .notion-nav-actions button {
-    width: auto;
-    white-space: nowrap;
+    height: 40px;
+    padding: 0 12px;
+    display: inline-flex;
+    align-items: center;
     justify-content: center;
+    white-space: nowrap;
+    box-sizing: border-box;
   }
 }
 
