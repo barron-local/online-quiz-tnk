@@ -1297,14 +1297,6 @@ export function App() {
           <div className="notion-modal" style={{ maxWidth: '520px' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
               <div style={{ fontSize: '15px', fontWeight: 600 }}>สารบัญข้อสอบทั้งหมด (50 ข้อ)</div>
-              <button
-                type="button"
-                className="notion-btn-ghost"
-                style={{ padding: '2px 8px', fontSize: '12px' }}
-                onClick={() => setShowGridModal(false)}
-              >
-                ปิด
-              </button>
             </div>
 
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(36px, 1fr))', gap: '6px', maxHeight: '300px', overflowY: 'auto', marginBottom: '16px' }}>
