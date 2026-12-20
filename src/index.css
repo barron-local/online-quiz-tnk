@@ -207,6 +207,12 @@ body {
     white-space: nowrap;
     box-sizing: border-box;
   }
+
+  form .notion-btn-primary[type="submit"] {
+    width: 100%;
+    justify-content: center;
+    padding: 12px 16px;
+  }
 }
 
 .notion-text-input {
