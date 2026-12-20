@@ -282,6 +282,62 @@ export function App() {
     };
   }, []);
 
+  // --- CHECKPOINT SYSTEM (กันเผลอ Refresh / เน็ตหลุด / ปิดแอป) ---
+  const CHECKPOINT_KEY = 'quiz_checkpoint_v1';
+
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem(CHECKPOINT_KEY);
+      if (!raw) return;
+      const cp = JSON.parse(raw);
+      const twelveHours = 12 * 60 * 60 * 1000;
+      if (!cp || Date.now() - (cp.savedAt || 0) > twelveHours) {
+        localStorage.removeItem(CHECKPOINT_KEY);
+        return;
+      }
+      if (cp.student && Array.isArray(cp.quizQuestions) && cp.quizQuestions.length > 0) {
+        setStudent(cp.student);
+        setQuizQuestions(cp.quizQuestions);
+        setUserAnswers(cp.userAnswers || {});
+        setCurrentIndex(typeof cp.currentIndex === 'number' ? cp.currentIndex : 0);
+        setTabSwitchCount(typeof cp.tabSwitchCount === 'number' ? cp.tabSwitchCount : 0);
+        setCheatLogs(Array.isArray(cp.cheatLogs) ? cp.cheatLogs : []);
+        if (typeof cp.quizStartTime === 'number') {
+          quizStartTimeRef.current = cp.quizStartTime;
+        }
+        if (cp.questionTimes && typeof cp.questionTimes === 'object') {
+          questionTimesRef.current = cp.questionTimes;
+        }
+        questionEnteredAtRef.current = Date.now();
+        setStep('quiz');
+      }
+    } catch {
+      localStorage.removeItem(CHECKPOINT_KEY);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (step !== 'quiz') return;
+    try {
+      localStorage.setItem(
+        CHECKPOINT_KEY,
+        JSON.stringify({
+          student,
+          quizQuestions,
+          userAnswers,
+          currentIndex,
+          tabSwitchCount,
+          cheatLogs,
+          quizStartTime: quizStartTimeRef.current,
+          questionTimes: questionTimesRef.current,
+          savedAt: Date.now(),
+        })
+      );
+    } catch {
+      // ignore storage quota errors
+    }
+  }, [step, student, quizQuestions, userAnswers, currentIndex, tabSwitchCount, cheatLogs]);
+
   // ป้องกันการลากคลุมดำ/แตะค้างเพื่อคัดลอกข้อความบนมือถือ (iOS/Android) ระหว่างทำข้อสอบ
   useEffect(() => {
     const bodyStyle = document.body.style as CSSStyleDeclaration & {
@@ -508,6 +564,9 @@ export function App() {
     };
 
     setSubmissionResult(submission);
+    try {
+      localStorage.removeItem('quiz_checkpoint_v1');
+    } catch {}
     setStep('result');
     setIsSubmitting(false);
 
