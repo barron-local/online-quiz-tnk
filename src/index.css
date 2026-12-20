@@ -62,6 +62,16 @@ body {
   gap: 6px;
   min-width: 0;
   overflow: hidden;
+  white-space: nowrap;
+}
+
+.notion-breadcrumbs > span:not(.current) {
+  flex-shrink: 0;
+}
+
+.notion-breadcrumbs .current {
+  min-width: 0;
+  overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
