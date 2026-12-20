@@ -47,6 +47,8 @@ body {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: nowrap;
+  gap: 8px;
   padding-bottom: 24px;
   margin-bottom: 32px;
   border-bottom: 1px solid var(--border);
@@ -58,6 +60,10 @@ body {
   display: flex;
   align-items: center;
   gap: 6px;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .notion-breadcrumbs span.sep {
@@ -386,5 +392,36 @@ body {
 @media (max-width: 720px) {
   .teacher-metrics-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* ป้องกันปุ่มและหัวข้อขึ้นบรรทัดใหม่บนหน้าจอทุกขนาด */
+.notion-btn-primary,
+.notion-btn-secondary,
+.notion-topbar button {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+@media (max-width: 480px) {
+  .notion-doc {
+    padding: 16px 12px 48px;
+  }
+
+  .notion-topbar {
+    padding-bottom: 14px;
+    margin-bottom: 20px;
+    font-size: 12px;
+  }
+
+  .notion-h1 {
+    font-size: 20px;
+    line-height: 1.35;
+  }
+
+  .notion-btn-primary,
+  .notion-btn-secondary {
+    padding: 8px 12px;
+    font-size: 13px;
   }
 }

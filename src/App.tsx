@@ -221,11 +221,25 @@ export function App() {
       }
     };
 
-    // 4. ตรวจจับการคลิกขวา (Context Menu) เพื่อป้องกันการคัดลอกโจทย์หรือค้นหา
+    // 4. ตรวจจับการคลิกขวา / แตะค้าง (Context Menu) และป้องกันการคัดลอกข้อความ (รองรับทั้งคอมและมือถือ)
     const handleContextMenu = (e: MouseEvent) => {
       if (stepRef.current === 'quiz') {
         e.preventDefault();
-        logCheat('contextmenu', 'คลิกขวาบนหน้าข้อสอบ', 'พยายามคลิกขวาบนหน้าข้อสอบเพื่อดูตัวเลือกหรือคัดลอกข้อความ');
+        logCheat('contextmenu', 'คลิกขวาหรือแตะค้างบนหน้าข้อสอบ', 'พยายามเปิดเมนูคลิกขวาหรือแตะค้างเพื่อคัดลอกข้อความ');
+      }
+    };
+
+    const handleCopyOrCut = (e: ClipboardEvent) => {
+      if (stepRef.current === 'quiz') {
+        e.preventDefault();
+        logCheat('contextmenu', 'คัดลอกข้อความบนหน้าข้อสอบ', 'พยายามคัดลอกข้อความจากหน้าข้อสอบ');
+      }
+    };
+
+    // 4.5 ตรวจจับการปิด/สลับหน้าจอบน iOS Safari (pagehide)
+    const handlePageHide = () => {
+      if (stepRef.current === 'quiz') {
+        logCheat('tab', 'ออกจากหน้าจอข้อสอบ', 'ตรวจพบการสลับแอป ปิดแท็บ หรือพับหน้าจอบนอุปกรณ์');
       }
     };
 
@@ -245,20 +259,48 @@ export function App() {
 
     document.addEventListener('visibilitychange', handleVisibilityChange);
     window.addEventListener('blur', handleWindowBlur);
+    window.addEventListener('pagehide', handlePageHide);
     window.addEventListener('keydown', handleKeyDown);
     window.addEventListener('keyup', handleKeyUp);
     document.addEventListener('contextmenu', handleContextMenu);
+    document.addEventListener('copy', handleCopyOrCut);
+    document.addEventListener('cut', handleCopyOrCut);
     document.addEventListener('fullscreenchange', handleFullscreenChange);
 
     return () => {
       document.removeEventListener('visibilitychange', handleVisibilityChange);
       window.removeEventListener('blur', handleWindowBlur);
+      window.removeEventListener('pagehide', handlePageHide);
       window.removeEventListener('keydown', handleKeyDown);
       window.removeEventListener('keyup', handleKeyUp);
       document.removeEventListener('contextmenu', handleContextMenu);
+      document.removeEventListener('copy', handleCopyOrCut);
+      document.removeEventListener('cut', handleCopyOrCut);
       document.removeEventListener('fullscreenchange', handleFullscreenChange);
     };
   }, []);
+
+  // ป้องกันการลากคลุมดำ/แตะค้างเพื่อคัดลอกข้อความบนมือถือ (iOS/Android) ระหว่างทำข้อสอบ
+  useEffect(() => {
+    const bodyStyle = document.body.style as CSSStyleDeclaration & {
+      WebkitUserSelect?: string;
+      WebkitTouchCallout?: string;
+    };
+    if (step === 'quiz') {
+      bodyStyle.userSelect = 'none';
+      bodyStyle.WebkitUserSelect = 'none';
+      bodyStyle.WebkitTouchCallout = 'none';
+    } else {
+      bodyStyle.userSelect = '';
+      bodyStyle.WebkitUserSelect = '';
+      bodyStyle.WebkitTouchCallout = '';
+    }
+    return () => {
+      bodyStyle.userSelect = '';
+      bodyStyle.WebkitUserSelect = '';
+      bodyStyle.WebkitTouchCallout = '';
+    };
+  }, [step]);
 
   // ครู Login Modal
   const [showTeacherLogin, setShowTeacherLogin] = useState(false);
