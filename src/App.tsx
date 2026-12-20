@@ -105,12 +105,14 @@ export function App() {
   // Debounce ref ป้องกันการนับเบิ้ล (เช่น visibilitychange + blur ยิงพร้อมกันตอนสลับแท็บ)
   const lastCheatTimeRef = useRef<number>(0);
 
+  const isTestMode = typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('test') === '1';
+
   const logCheat = (
     category: 'tab' | 'blur' | 'screenshot' | 'devtools' | 'contextmenu' | 'fullscreen' | 'system',
     title: string,
     description: string
   ) => {
-    if (stepRef.current !== 'quiz') return;
+    if (isTestMode || stepRef.current !== 'quiz') return;
     const now = Date.now();
     // ถ้าเพิ่งตรวจจับเหตุการณ์ไปเมื่อไม่เกิน 1 วินาที ให้ถือเป็นแอคชั่นเดียวกัน (ไม่นับเบิ้ล)
     if (now - lastCheatTimeRef.current < 1000) {
@@ -368,9 +370,9 @@ export function App() {
       return;
     }
 
-    // เข้าสู่โหมดเต็มจอทันทีในจังหวะที่ผู้ใช้กดปุ่ม
+    // เข้าสู่โหมดเต็มจอทันทีในจังหวะที่ผู้ใช้กดปุ่ม (ข้ามเมื่ออยู่ในโหมดทดสอบ ?test=1)
     try {
-      if (document.documentElement.requestFullscreen && !document.fullscreenElement) {
+      if (!isTestMode && document.documentElement.requestFullscreen && !document.fullscreenElement) {
         document.documentElement.requestFullscreen().catch(() => {});
       }
     } catch {}
