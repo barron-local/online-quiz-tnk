@@ -100,6 +100,8 @@ export function App() {
   const mouseMoveCountRef = useRef(0);
   const lastClickPosRef = useRef<{ x: number; y: number } | null>(null);
   const teleportCountRef = useRef(0);
+  // ตรวจจับการตอบเร็วผิดปกติ (AI Agent อย่าง Skydive อ่านและตอบเร็วกว่าคนจริง)
+  const fastAnswerCountRef = useRef(0);
 
   // ใช้ Ref ป้องกัน State Stale ระหว่าง Event Listeners
   const stepRef = useRef(step);
@@ -484,6 +486,7 @@ export function App() {
     mouseMoveCountRef.current = 0;
     lastClickPosRef.current = null;
     teleportCountRef.current = 0;
+    fastAnswerCountRef.current = 0;
     quizStartTimeRef.current = Date.now();
     questionTimesRef.current = {};
     questionEnteredAtRef.current = Date.now();
@@ -529,6 +532,23 @@ export function App() {
   const handleNext = (e?: React.MouseEvent) => {
     if (e) checkMouseBehavior(e);
     if (currentIndex < QUESTIONS_DATA.length - 1) {
+      const currentQ = quizQuestions[currentIndex];
+      if (currentQ && userAnswers[currentQ.id]) {
+        const elapsedMs = Date.now() - questionEnteredAtRef.current;
+        if (elapsedMs < 1500) {
+          fastAnswerCountRef.current += 1;
+          if (fastAnswerCountRef.current >= 3) {
+            logCheat(
+              'system',
+              'ตอบข้อสอบเร็วผิดปกติ (AI/Bot)',
+              'ตอบคำถามต่อเนื่องรวดเร็วเกินกว่าเวลาอ่านโจทย์ปกติ (< 1.5 วินาทีต่อข้อ)'
+            );
+            fastAnswerCountRef.current = 0;
+          }
+        } else {
+          fastAnswerCountRef.current = 0;
+        }
+      }
       recordCurrentQuestionTime();
       setCurrentIndex((prev) => prev + 1);
     }
