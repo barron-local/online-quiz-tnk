@@ -60,6 +60,7 @@ export function App() {
     expectedGrade?: string;
     expectedRoom?: string;
   } | null>(null);
+  const [toastMessage, setToastMessage] = useState<string | null>(null);
 
   const [studentIdError, setStudentIdError] = useState<string | null>(null);
   const studentIdErrorTimeoutRef = useRef<NodeJS.Timeout | null>(null);
@@ -1676,6 +1677,8 @@ export function App() {
                         room: nextRoom,
                       }));
                       setRegisterErrorModal(null);
+                      setToastMessage(`แก้ไขข้อมูลเป็น ${g} ${r} เรียบร้อยแล้ว`);
+                      setTimeout(() => setToastMessage(null), 3000);
                     }}
                   >
                     แก้ไขให้ถูกต้อง
@@ -1702,6 +1705,29 @@ export function App() {
               )}
             </div>
           </div>
+        </div>
+      )}
+
+      {/* TOAST NOTIFICATION */}
+      {toastMessage && (
+        <div
+          style={{
+            position: 'fixed',
+            bottom: '24px',
+            left: '50%',
+            transform: 'translateX(-50%)',
+            background: '#37352f',
+            color: '#ffffff',
+            padding: '10px 18px',
+            borderRadius: '6px',
+            fontSize: '13px',
+            fontWeight: 500,
+            boxShadow: '0 8px 24px rgba(15, 15, 15, 0.2)',
+            zIndex: 10000,
+            whiteSpace: 'nowrap',
+          }}
+        >
+          {toastMessage}
         </div>
       )}
 
