@@ -1128,7 +1128,7 @@ export function App() {
               </div>
             </div>
 
-            <div style={{ marginTop: '24px' }}>
+            <div style={{ marginTop: '24px', display: 'flex', justifyContent: 'flex-end' }}>
               <button type="submit" className="notion-btn-primary">
                 <span>เริ่มทำแบบทดสอบ</span>
                 <ChevronRight size={14} />
