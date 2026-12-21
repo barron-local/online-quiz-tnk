@@ -476,6 +476,23 @@ export function App() {
     const hasPrefix = /^(นาย|นางสาว|นาง)\s*/.test(rawName);
     const combinedFullName = titlePrefix && !hasPrefix ? `${titlePrefix} ${rawName}` : rawName;
 
+    // ตรวจสอบระดับชั้นและกลุ่มเรียนให้ตรงกับฐานข้อมูลรายชื่อนักเรียน (ถ้ามีชื่ออยู่ในระบบ)
+    const matchedStudent = studentDirectory.find((s) => {
+      const dirName = `${s.first_name} ${s.last_name}`.replace(/\s+/g, ' ').trim();
+      const inputName = combinedFullName.replace(/\s+/g, ' ').trim();
+      return dirName === inputName;
+    });
+    if (matchedStudent) {
+      const expectedGrade = (matchedStudent.level || '').replace(/^(ปวช\.|ปวส\.)(\d)/, '$1 $2').trim();
+      const expectedRoom = matchedStudent.group ? `กลุ่ม ${matchedStudent.group}` : '';
+      const gradeMismatch = expectedGrade && finalGrade !== expectedGrade;
+      const roomMismatch = expectedRoom && finalRoom !== expectedRoom;
+      if (gradeMismatch || roomMismatch) {
+        alert(`ข้อมูลระดับชั้นหรือกลุ่มเรียนไม่ตรงกับรายชื่อในระบบ\n(${combinedFullName} อยู่ ${expectedGrade} ${expectedRoom})`);
+        return;
+      }
+    }
+
     setStudent(prev => ({ ...prev, fullName: combinedFullName, gradeLevel: finalGrade, room: finalRoom }));
     setTabSwitchCount(0);
     setCheatLogs([]);
