@@ -52,7 +52,7 @@ export function App() {
   }
   const [studentDirectory, setStudentDirectory] = useState<DirectoryStudent[]>(studentsFallback);
   const [showSuggestions, setShowSuggestions] = useState(false);
-  const [registerErrorModal, setRegisterErrorModal] = useState<{ title: string; message: string } | null>(null);
+  const [registerErrorModal, setRegisterErrorModal] = useState<{ title: string; message: string; allowProceed?: boolean } | null>(null);
 
   const [studentIdError, setStudentIdError] = useState<string | null>(null);
   const studentIdErrorTimeoutRef = useRef<NodeJS.Timeout | null>(null);
@@ -430,7 +430,7 @@ export function App() {
     }
   };
 
-  const handleStartQuiz = async (e?: React.FormEvent) => {
+  const handleStartQuiz = async (e?: React.FormEvent, skipDirectoryCheck = false) => {
     if (e) e.preventDefault();
     const finalGrade = student.gradeLevel === 'other' ? customGrade.trim() : student.gradeLevel.trim();
     const finalRoom = student.room === 'other' ? customRoom.trim() : student.room.trim();
@@ -480,23 +480,26 @@ export function App() {
     const hasPrefix = /^(นาย|นางสาว|นาง)\s*/.test(rawName);
     const combinedFullName = titlePrefix && !hasPrefix ? `${titlePrefix} ${rawName}` : rawName;
 
-    // ตรวจสอบระดับชั้นและกลุ่มเรียนให้ตรงกับฐานข้อมูลรายชื่อนักเรียน (ถ้ามีชื่ออยู่ในระบบ)
-    const matchedStudent = studentDirectory.find((s) => {
-      const dirName = `${s.first_name}${s.last_name}`.replace(/\s+/g, '');
-      const inputName = combinedFullName.replace(/\s+/g, '');
-      return dirName === inputName;
-    });
-    if (matchedStudent) {
-      const expectedGrade = (matchedStudent.level || '').replace(/^(ปวช\.|ปวส\.)(\d)/, '$1 $2').trim();
-      const expectedRoom = matchedStudent.group ? `กลุ่ม ${matchedStudent.group}` : '';
-      const gradeMismatch = expectedGrade && finalGrade !== expectedGrade;
-      const roomMismatch = expectedRoom && finalRoom !== expectedRoom;
-      if (gradeMismatch || roomMismatch) {
-        setRegisterErrorModal({
-          title: 'ข้อมูลระดับชั้นหรือกลุ่มเรียนไม่ถูกต้อง',
-          message: `รายชื่อ ${combinedFullName} ในระบบอยู่ ${expectedGrade} ${expectedRoom} กรุณาเลือกให้ตรงกับข้อมูลจริง`,
-        });
-        return;
+    if (!skipDirectoryCheck) {
+      // ตรวจสอบระดับชั้นและกลุ่มเรียนให้ตรงกับฐานข้อมูลรายชื่อนักเรียน (ถ้ามีชื่ออยู่ในระบบ)
+      const matchedStudent = studentDirectory.find((s) => {
+        const dirName = `${s.first_name}${s.last_name}`.replace(/\s+/g, '');
+        const inputName = combinedFullName.replace(/\s+/g, '');
+        return dirName === inputName;
+      });
+      if (matchedStudent) {
+        const expectedGrade = (matchedStudent.level || '').replace(/^(ปวช\.|ปวส\.)(\d)/, '$1 $2').trim();
+        const expectedRoom = matchedStudent.group ? `กลุ่ม ${matchedStudent.group}` : '';
+        const gradeMismatch = expectedGrade && finalGrade !== expectedGrade;
+        const roomMismatch = expectedRoom && finalRoom !== expectedRoom;
+        if (gradeMismatch || roomMismatch) {
+          setRegisterErrorModal({
+            title: 'ข้อมูลระดับชั้นหรือกลุ่มเรียนไม่ตรงกับระบบ',
+            message: `รายชื่อ ${combinedFullName} ในระบบอยู่ ${expectedGrade} ${expectedRoom} หากมีการย้ายกลุ่ม/ระดับชั้นจริง สามารถกดยืนยันเพื่อใช้ข้อมูลนี้ได้`,
+            allowProceed: true,
+          });
+          return;
+        }
       }
     }
 
@@ -1611,14 +1614,36 @@ export function App() {
                 </p>
               </div>
             </div>
-            <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
-              <button
-                type="button"
-                className="notion-btn-primary"
-                onClick={() => setRegisterErrorModal(null)}
-              >
-                ตกลง
-              </button>
+            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px' }}>
+              {registerErrorModal.allowProceed ? (
+                <>
+                  <button
+                    type="button"
+                    className="notion-btn-ghost"
+                    onClick={() => setRegisterErrorModal(null)}
+                  >
+                    แก้ไขให้ถูกต้อง
+                  </button>
+                  <button
+                    type="button"
+                    className="notion-btn-primary"
+                    onClick={() => {
+                      setRegisterErrorModal(null);
+                      handleStartQuiz(undefined, true);
+                    }}
+                  >
+                    ยืนยันใช้ข้อมูลนี้
+                  </button>
+                </>
+              ) : (
+                <button
+                  type="button"
+                  className="notion-btn-primary"
+                  onClick={() => setRegisterErrorModal(null)}
+                >
+                  ตกลง
+                </button>
+              )}
             </div>
           </div>
         </div>
