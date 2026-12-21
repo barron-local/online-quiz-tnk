@@ -53,12 +53,6 @@ export function App() {
   const [studentDirectory, setStudentDirectory] = useState<DirectoryStudent[]>(studentsFallback);
   const [showSuggestions, setShowSuggestions] = useState(false);
 
-  // Slide-to-Start state (กัน AI/Bot กดปุ่มเข้าสอบโดยไม่จับผิดคนจริง)
-  const [slideProgress, setSlideProgress] = useState(0);
-  const [isSliding, setIsSliding] = useState(false);
-  const sliderTrackRef = useRef<HTMLDivElement | null>(null);
-  const slideStartXRef = useRef(0);
-
   const [studentIdError, setStudentIdError] = useState<string | null>(null);
   const studentIdErrorTimeoutRef = useRef<NodeJS.Timeout | null>(null);
 
@@ -442,7 +436,6 @@ export function App() {
 
     if (!titlePrefix || !student.fullName.trim() || !student.studentId.trim() || !finalGrade || !finalRoom) {
       alert('กรุณากรอกข้อมูลและเลือกคำนำหน้าให้ครบทุกช่อง');
-      setSlideProgress(0);
       return;
     }
 
@@ -1136,101 +1129,10 @@ export function App() {
             </div>
 
             <div style={{ marginTop: '24px' }}>
-              <div
-                ref={sliderTrackRef}
-                onPointerMove={(e) => {
-                  if (!isSliding || !sliderTrackRef.current) return;
-                  const trackWidth = sliderTrackRef.current.clientWidth - 48;
-                  if (trackWidth <= 0) return;
-                  const delta = e.clientX - slideStartXRef.current;
-                  const pct = Math.max(0, Math.min(1, delta / trackWidth));
-                  setSlideProgress(pct);
-                  if (pct >= 0.88) {
-                    setIsSliding(false);
-                    setSlideProgress(1);
-                    handleStartQuiz();
-                  }
-                }}
-                onPointerUp={() => {
-                  if (!isSliding) return;
-                  setIsSliding(false);
-                  if (slideProgress < 0.88) {
-                    setSlideProgress(0);
-                  }
-                }}
-                onPointerCancel={() => {
-                  setIsSliding(false);
-                  setSlideProgress(0);
-                }}
-                style={{
-                  position: 'relative',
-                  width: '100%',
-                  height: '44px',
-                  background: '#f7f6f3',
-                  border: '1px solid #d3d3d0',
-                  borderRadius: '6px',
-                  overflow: 'hidden',
-                  userSelect: 'none',
-                  touchAction: 'none',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                }}
-              >
-                {/* Progress Fill */}
-                <div
-                  style={{
-                    position: 'absolute',
-                    left: 0,
-                    top: 0,
-                    bottom: 0,
-                    width: `calc(${slideProgress * 100}% + 24px)`,
-                    background: '#ebf5fe',
-                    transition: isSliding ? 'none' : 'width 0.2s ease',
-                  }}
-                />
-                {/* Center Prompt */}
-                <span
-                  style={{
-                    position: 'relative',
-                    zIndex: 1,
-                    fontSize: '13px',
-                    fontWeight: 500,
-                    color: slideProgress > 0.4 ? '#2383e2' : '#787774',
-                    paddingLeft: '28px',
-                    pointerEvents: 'none',
-                  }}
-                >
-                  เลื่อนเพื่อเริ่มทำแบบทดสอบ
-                </span>
-                {/* Draggable Handle */}
-                <div
-                  onPointerDown={(e) => {
-                    e.currentTarget.setPointerCapture(e.pointerId);
-                    slideStartXRef.current = e.clientX;
-                    setIsSliding(true);
-                  }}
-                  style={{
-                    position: 'absolute',
-                    left: `calc(${slideProgress} * (100% - 48px) + 4px)`,
-                    top: '4px',
-                    width: '40px',
-                    height: '34px',
-                    background: '#2383e2',
-                    borderRadius: '4px',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    color: '#ffffff',
-                    cursor: isSliding ? 'grabbing' : 'grab',
-                    zIndex: 2,
-                    transition: isSliding ? 'none' : 'left 0.2s ease',
-                    boxShadow: '0 1px 3px rgba(0, 0, 0, 0.15)',
-                  }}
-                >
-                  <ChevronRight size={18} />
-                </div>
-              </div>
+              <button type="submit" className="notion-btn-primary">
+                <span>เริ่มทำแบบทดสอบ</span>
+                <ChevronRight size={14} />
+              </button>
             </div>
           </form>
         </div>
