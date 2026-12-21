@@ -50,7 +50,7 @@ export function App() {
     student_number?: number;
     status?: string;
   }
-  const [studentDirectory] = useState<DirectoryStudent[]>(studentsFallback);
+  const [studentDirectory, setStudentDirectory] = useState<DirectoryStudent[]>(studentsFallback);
   const [showSuggestions, setShowSuggestions] = useState(false);
   const [registerErrorModal, setRegisterErrorModal] = useState<{
     title: string;
@@ -413,6 +413,30 @@ export function App() {
   }, []);
 
   const validTeacherPin = import.meta.env.VITE_TEACHER_PIN || '1234';
+
+  // ดึงรายชื่อนักเรียนแบบเข้ารหัสผ่าน /api/students (ไม่เปิดเผยลิงก์ API จริงและไม่แสดงข้อมูลดิบใน Network tab)
+  useEffect(() => {
+    fetch('/api/students')
+      .then((res) => (res.ok ? res.json() : null))
+      .then((payload) => {
+        if (!payload?.d || typeof payload.d !== 'string') return;
+        const binary = atob(payload.d);
+        const bytes = new Uint8Array(binary.length);
+        for (let i = 0; i < binary.length; i++) {
+          bytes[i] = binary.charCodeAt(i);
+        }
+        const keyBytes = new TextEncoder().encode('oq_tnk_2569_sec');
+        const decoded = new Uint8Array(bytes.length);
+        for (let i = 0; i < bytes.length; i++) {
+          decoded[i] = bytes[i] ^ keyBytes[i % keyBytes.length];
+        }
+        const parsed = JSON.parse(new TextDecoder().decode(decoded));
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          setStudentDirectory(parsed);
+        }
+      })
+      .catch(() => {});
+  }, []);
 
   const handleTeacherLogin = (e: React.FormEvent) => {
     e.preventDefault();
