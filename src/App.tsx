@@ -56,6 +56,7 @@ export function App() {
     title: string;
     message: string;
     allowProceed?: boolean;
+    studentName?: string;
     expectedGrade?: string;
     expectedRoom?: string;
   } | null>(null);
@@ -494,8 +495,9 @@ export function App() {
         if (gradeMismatch || roomMismatch) {
           setRegisterErrorModal({
             title: 'ข้อมูลระดับชั้นหรือกลุ่มเรียนไม่ตรงกับระบบ',
-            message: `รายชื่อ ${combinedFullName} ในระบบอยู่ ${expectedGrade} ${expectedRoom} หากมีการย้ายกลุ่ม/ระดับชั้นจริง สามารถกดยืนยันเพื่อใช้ข้อมูลนี้ได้`,
+            message: 'หากมีการย้ายกลุ่มหรือระดับชั้นจริง สามารถกดยืนยันเพื่อใช้ข้อมูลนี้ได้',
             allowProceed: true,
+            studentName: combinedFullName,
             expectedGrade,
             expectedRoom,
           });
@@ -1624,11 +1626,35 @@ export function App() {
                 <h3 style={{ fontSize: '15px', fontWeight: 600, color: '#37352f', margin: 0, lineHeight: 1.4 }}>
                   {registerErrorModal.title}
                 </h3>
-                <p style={{ fontSize: '13px', color: '#787774', marginTop: '6px', lineHeight: 1.5 }}>
+                <p style={{ fontSize: '13px', color: '#787774', marginTop: '4px', lineHeight: 1.5 }}>
                   {registerErrorModal.message}
                 </p>
               </div>
             </div>
+
+            {registerErrorModal.allowProceed && (
+              <div style={{
+                background: '#fbfbfa',
+                border: '1px solid #e9e9e7',
+                borderRadius: '4px',
+                padding: '12px 14px',
+                fontSize: '12px',
+                color: '#37352f',
+                marginBottom: '18px',
+                lineHeight: 1.6,
+              }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '4px' }}>
+                  <span style={{ color: '#787774' }}>รายชื่อ:</span>
+                  <span style={{ fontWeight: 600 }}>{registerErrorModal.studentName}</span>
+                </div>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                  <span style={{ color: '#787774' }}>ข้อมูลในระบบ:</span>
+                  <span style={{ fontWeight: 600, color: '#2383e2' }}>
+                    {registerErrorModal.expectedGrade} {registerErrorModal.expectedRoom}
+                  </span>
+                </div>
+              </div>
+            )}
             <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px' }}>
               {registerErrorModal.allowProceed ? (
                 <>
