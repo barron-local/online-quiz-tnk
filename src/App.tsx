@@ -96,6 +96,10 @@ export function App() {
   // สถิติการคลิกขวาและออกจากโหมดเต็มจอ (ให้สิทธิ์กดพลาดได้ 2 ครั้งแรกโดยไม่ถูกส่งรายงานเป็นทุจริต)
   const rightClickCountRef = useRef(0);
   const fullscreenExitCountRef = useRef(0);
+  // ตรวจจับการวาร์ปเมาส์ (AI Agent / Bot Mouse Teleport)
+  const mouseMoveCountRef = useRef(0);
+  const lastClickPosRef = useRef<{ x: number; y: number } | null>(null);
+  const teleportCountRef = useRef(0);
 
   // ใช้ Ref ป้องกัน State Stale ระหว่าง Event Listeners
   const stepRef = useRef(step);
@@ -260,6 +264,12 @@ export function App() {
       }
     };
 
+    const handleMouseMove = () => {
+      if (stepRef.current === 'quiz') {
+        mouseMoveCountRef.current += 1;
+      }
+    };
+
     document.addEventListener('visibilitychange', handleVisibilityChange);
     window.addEventListener('blur', handleWindowBlur);
     window.addEventListener('pagehide', handlePageHide);
@@ -269,6 +279,7 @@ export function App() {
     document.addEventListener('copy', handleCopyOrCut);
     document.addEventListener('cut', handleCopyOrCut);
     document.addEventListener('fullscreenchange', handleFullscreenChange);
+    window.addEventListener('mousemove', handleMouseMove);
 
     return () => {
       document.removeEventListener('visibilitychange', handleVisibilityChange);
@@ -280,6 +291,7 @@ export function App() {
       document.removeEventListener('copy', handleCopyOrCut);
       document.removeEventListener('cut', handleCopyOrCut);
       document.removeEventListener('fullscreenchange', handleFullscreenChange);
+      window.removeEventListener('mousemove', handleMouseMove);
     };
   }, []);
 
@@ -469,6 +481,9 @@ export function App() {
     setCheatLogs([]);
     rightClickCountRef.current = 0;
     fullscreenExitCountRef.current = 0;
+    mouseMoveCountRef.current = 0;
+    lastClickPosRef.current = null;
+    teleportCountRef.current = 0;
     quizStartTimeRef.current = Date.now();
     questionTimesRef.current = {};
     questionEnteredAtRef.current = Date.now();
@@ -476,7 +491,29 @@ export function App() {
     setCurrentIndex(0);
   };
 
-  const handleSelectOption = (optionKey: 'ก' | 'ข' | 'ค' | 'ง') => {
+  const checkMouseBehavior = (e: React.MouseEvent) => {
+    // ข้ามถ้าเป็นการกดคีย์บอร์ด (detail === 0) หรืออุปกรณ์ทัชสกรีน
+    if (e.detail === 0 || navigator.maxTouchPoints > 0) return;
+    const prev = lastClickPosRef.current;
+    if (prev) {
+      const dist = Math.hypot(e.clientX - prev.x, e.clientY - prev.y);
+      if (dist > 80 && mouseMoveCountRef.current < 2) {
+        teleportCountRef.current += 1;
+        if (teleportCountRef.current >= 2) {
+          logCheat(
+            'system',
+            'ตรวจพบการควบคุมเมาส์ผิดปกติ (AI/Bot)',
+            'เคอร์เซอร์เมาส์เคลื่อนที่แบบวาร์ปข้ามจุดโดยไม่มีการลากเมาส์ตามปกติ'
+          );
+        }
+      }
+    }
+    lastClickPosRef.current = { x: e.clientX, y: e.clientY };
+    mouseMoveCountRef.current = 0;
+  };
+
+  const handleSelectOption = (optionKey: 'ก' | 'ข' | 'ค' | 'ง', e?: React.MouseEvent) => {
+    if (e) checkMouseBehavior(e);
     const currentQ = quizQuestions[currentIndex];
     setUserAnswers((prev) => {
       const updated = { ...prev };
@@ -489,7 +526,8 @@ export function App() {
     });
   };
 
-  const handleNext = () => {
+  const handleNext = (e?: React.MouseEvent) => {
+    if (e) checkMouseBehavior(e);
     if (currentIndex < QUESTIONS_DATA.length - 1) {
       recordCurrentQuestionTime();
       setCurrentIndex((prev) => prev + 1);
@@ -1138,7 +1176,7 @@ export function App() {
                   key={opt.key}
                   type="button"
                   className={`notion-choice-item ${isSelected ? 'selected' : ''}`}
-                  onClick={() => handleSelectOption(opt.key)}
+                  onClick={(e) => handleSelectOption(opt.key, e)}
                 >
                   <div className="notion-choice-key">{displayKey}</div>
                   <div style={{ flex: 1, fontSize: '14px', color: '#37352f' }}>
@@ -1171,7 +1209,7 @@ export function App() {
                 <button
                   type="button"
                   className="notion-btn-primary"
-                  onClick={handleNext}
+                  onClick={(e) => handleNext(e)}
                 >
                   <span>ข้อถัดไป</span>
                   <ChevronRight size={14} />
