@@ -1165,7 +1165,6 @@ export function App() {
                 style={{
                   position: 'relative',
                   width: '100%',
-                  maxWidth: '320px',
                   height: '44px',
                   background: '#f7f6f3',
                   border: '1px solid #d3d3d0',
