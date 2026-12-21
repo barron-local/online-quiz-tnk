@@ -43,13 +43,19 @@ export default async function handler() {
       : [];
 
     const encoded = encodePayload(JSON.stringify(slim));
-    return new Response(JSON.stringify({ d: encoded }), {
-      status: 200,
-      headers: {
-        'content-type': 'application/json',
-        'cache-control': 's-maxage=300, stale-while-revalidate=600',
-      },
-    });
+    return new Response(
+      JSON.stringify({
+        warning: 'คำเตือน: ระบบมีการบันทึกพฤติกรรมการเข้าถึงและตรวจสอบการทุจริต กรุณาทำข้อสอบด้วยตนเอง',
+        d: encoded,
+      }),
+      {
+        status: 200,
+        headers: {
+          'content-type': 'application/json',
+          'cache-control': 's-maxage=300, stale-while-revalidate=600',
+        },
+      }
+    );
   } catch {
     return new Response(JSON.stringify({ d: '' }), {
       status: 200,
