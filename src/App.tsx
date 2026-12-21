@@ -951,7 +951,14 @@ export function App() {
                       onFocus={() => setShowSuggestions(true)}
                       onBlur={() => setTimeout(() => setShowSuggestions(false), 180)}
                       onChange={(e) => {
-                        setStudent({ ...student, fullName: e.target.value });
+                        const val = e.target.value;
+                        const prefixMatch = val.match(/^(นางสาว|นาย|นาง)(\s+|(?=[ก-ฮ]))/);
+                        if (prefixMatch) {
+                          setTitlePrefix(prefixMatch[1]);
+                          setStudent({ ...student, fullName: val.slice(prefixMatch[0].length) });
+                        } else {
+                          setStudent({ ...student, fullName: val });
+                        }
                         setShowSuggestions(true);
                       }}
                       required
