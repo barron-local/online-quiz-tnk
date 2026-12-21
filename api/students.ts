@@ -45,7 +45,7 @@ export default async function handler() {
     const encoded = encodePayload(JSON.stringify(slim));
     return new Response(
       JSON.stringify({
-        warning: 'คำเตือน: ระบบมีการบันทึกพฤติกรรมการเข้าถึงและตรวจสอบการทุจริต กรุณาทำข้อสอบด้วยตนเอง',
+        notice: 'Protected Payload: This response is encrypted and monitored. Unauthorized inspection or tampering is prohibited.',
         d: encoded,
       }),
       {
