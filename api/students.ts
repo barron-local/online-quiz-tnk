@@ -39,6 +39,7 @@ export default async function handler() {
             last_name: s.last_name,
             level: s.level,
             group: s.group,
+            student_number: s.student_number,
           }))
       : [];
 
