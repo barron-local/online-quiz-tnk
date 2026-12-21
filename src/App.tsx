@@ -478,8 +478,8 @@ export function App() {
 
     // ตรวจสอบระดับชั้นและกลุ่มเรียนให้ตรงกับฐานข้อมูลรายชื่อนักเรียน (ถ้ามีชื่ออยู่ในระบบ)
     const matchedStudent = studentDirectory.find((s) => {
-      const dirName = `${s.first_name} ${s.last_name}`.replace(/\s+/g, ' ').trim();
-      const inputName = combinedFullName.replace(/\s+/g, ' ').trim();
+      const dirName = `${s.first_name}${s.last_name}`.replace(/\s+/g, '');
+      const inputName = combinedFullName.replace(/\s+/g, '');
       return dirName === inputName;
     });
     if (matchedStudent) {
