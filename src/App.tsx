@@ -52,6 +52,7 @@ export function App() {
   }
   const [studentDirectory, setStudentDirectory] = useState<DirectoryStudent[]>(studentsFallback);
   const [showSuggestions, setShowSuggestions] = useState(false);
+  const [registerErrorModal, setRegisterErrorModal] = useState<{ title: string; message: string } | null>(null);
 
   const [studentIdError, setStudentIdError] = useState<string | null>(null);
   const studentIdErrorTimeoutRef = useRef<NodeJS.Timeout | null>(null);
@@ -435,7 +436,10 @@ export function App() {
     const finalRoom = student.room === 'other' ? customRoom.trim() : student.room.trim();
 
     if (!titlePrefix || !student.fullName.trim() || !student.studentId.trim() || !finalGrade || !finalRoom) {
-      alert('กรุณากรอกข้อมูลและเลือกคำนำหน้าให้ครบทุกช่อง');
+      setRegisterErrorModal({
+        title: 'กรุณากรอกข้อมูลให้ครบถ้วน',
+        message: 'โปรดเลือกคำนำหน้า กรอกชื่อ-นามสกุล รหัสนักศึกษา ระดับชั้น และกลุ่มเรียนให้ครบทุกช่อง',
+      });
       return;
     }
 
@@ -488,7 +492,10 @@ export function App() {
       const gradeMismatch = expectedGrade && finalGrade !== expectedGrade;
       const roomMismatch = expectedRoom && finalRoom !== expectedRoom;
       if (gradeMismatch || roomMismatch) {
-        alert(`ข้อมูลระดับชั้นหรือกลุ่มเรียนไม่ตรงกับรายชื่อในระบบ\n(${combinedFullName} อยู่ ${expectedGrade} ${expectedRoom})`);
+        setRegisterErrorModal({
+          title: 'ข้อมูลระดับชั้นหรือกลุ่มเรียนไม่ถูกต้อง',
+          message: `รายชื่อ ${combinedFullName} ในระบบอยู่ ${expectedGrade} ${expectedRoom} กรุณาเลือกให้ตรงกับข้อมูลจริง`,
+        });
         return;
       }
     }
@@ -1573,6 +1580,46 @@ export function App() {
             >
               กลับเข้าสู่โหมดเต็มจอเพื่อทำข้อสอบต่อ
             </button>
+          </div>
+        </div>
+      )}
+
+      {/* REGISTER VALIDATION ERROR MODAL */}
+      {registerErrorModal && (
+        <div className="notion-overlay" style={{ zIndex: 9999 }}>
+          <div className="notion-modal" style={{ maxWidth: '420px', padding: '24px' }}>
+            <div style={{ display: 'flex', alignItems: 'flex-start', gap: '12px', marginBottom: '16px' }}>
+              <div style={{
+                width: '32px',
+                height: '32px',
+                borderRadius: '4px',
+                background: '#fef2f2',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                color: '#dc2626',
+                flexShrink: 0,
+              }}>
+                <AlertTriangle size={18} />
+              </div>
+              <div style={{ flex: 1 }}>
+                <h3 style={{ fontSize: '15px', fontWeight: 600, color: '#37352f', margin: 0, lineHeight: 1.4 }}>
+                  {registerErrorModal.title}
+                </h3>
+                <p style={{ fontSize: '13px', color: '#787774', marginTop: '6px', lineHeight: 1.5 }}>
+                  {registerErrorModal.message}
+                </p>
+              </div>
+            </div>
+            <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+              <button
+                type="button"
+                className="notion-btn-primary"
+                onClick={() => setRegisterErrorModal(null)}
+              >
+                ตกลง
+              </button>
+            </div>
           </div>
         </div>
       )}
