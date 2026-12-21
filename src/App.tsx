@@ -52,7 +52,13 @@ export function App() {
   }
   const [studentDirectory, setStudentDirectory] = useState<DirectoryStudent[]>(studentsFallback);
   const [showSuggestions, setShowSuggestions] = useState(false);
-  const [registerErrorModal, setRegisterErrorModal] = useState<{ title: string; message: string; allowProceed?: boolean } | null>(null);
+  const [registerErrorModal, setRegisterErrorModal] = useState<{
+    title: string;
+    message: string;
+    allowProceed?: boolean;
+    expectedGrade?: string;
+    expectedRoom?: string;
+  } | null>(null);
 
   const [studentIdError, setStudentIdError] = useState<string | null>(null);
   const studentIdErrorTimeoutRef = useRef<NodeJS.Timeout | null>(null);
@@ -490,6 +496,8 @@ export function App() {
             title: 'ข้อมูลระดับชั้นหรือกลุ่มเรียนไม่ตรงกับระบบ',
             message: `รายชื่อ ${combinedFullName} ในระบบอยู่ ${expectedGrade} ${expectedRoom} หากมีการย้ายกลุ่ม/ระดับชั้นจริง สามารถกดยืนยันเพื่อใช้ข้อมูลนี้ได้`,
             allowProceed: true,
+            expectedGrade,
+            expectedRoom,
           });
           return;
         }
@@ -1620,7 +1628,22 @@ export function App() {
                   <button
                     type="button"
                     className="notion-btn-ghost"
-                    onClick={() => setRegisterErrorModal(null)}
+                    onClick={() => {
+                      const standardGrades = ['ปวช. 1', 'ปวช. 2', 'ปวช. 3', 'ปวส. 1', 'ปวส. 2'];
+                      const standardRooms = ['กลุ่ม 1', 'กลุ่ม 2', 'กลุ่ม 3', 'กลุ่ม 4', 'กลุ่ม 5', 'กลุ่ม 6'];
+                      const g = registerErrorModal.expectedGrade || '';
+                      const r = registerErrorModal.expectedRoom || '';
+                      const nextGrade = standardGrades.includes(g) ? g : (g ? 'other' : student.gradeLevel);
+                      if (nextGrade === 'other') setCustomGrade(g);
+                      const nextRoom = standardRooms.includes(r) ? r : (r ? 'other' : student.room);
+                      if (nextRoom === 'other') setCustomRoom(r.replace(/^กลุ่ม\s*/, ''));
+                      setStudent((prev) => ({
+                        ...prev,
+                        gradeLevel: nextGrade,
+                        room: nextRoom,
+                      }));
+                      setRegisterErrorModal(null);
+                    }}
                   >
                     แก้ไขให้ถูกต้อง
                   </button>
