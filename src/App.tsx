@@ -443,13 +443,6 @@ export function App() {
       return;
     }
 
-    // เข้าสู่โหมดเต็มจอทันทีในจังหวะที่ผู้ใช้กดปุ่ม (ข้ามเมื่ออยู่ในโหมดทดสอบ ?test=1)
-    try {
-      if (!isTestMode && document.documentElement.requestFullscreen && !document.fullscreenElement) {
-        document.documentElement.requestFullscreen().catch(() => {});
-      }
-    } catch {}
-
     const [shouldShuffleQuestions, shouldShuffleChoices] = await Promise.all([
       getShuffleQuestionsSetting(),
       getShuffleChoicesSetting(),
@@ -502,6 +495,13 @@ export function App() {
         }
       }
     }
+
+    // เข้าสู่โหมดเต็มจอหลังจากผ่านการตรวจสอบข้อมูลแล้วเท่านั้น (ข้ามเมื่ออยู่ในโหมดทดสอบ ?test=1)
+    try {
+      if (!isTestMode && document.documentElement.requestFullscreen && !document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(() => {});
+      }
+    } catch {}
 
     setStudent(prev => ({ ...prev, fullName: combinedFullName, gradeLevel: finalGrade, room: finalRoom }));
     setTabSwitchCount(0);
