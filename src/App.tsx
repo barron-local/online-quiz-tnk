@@ -451,6 +451,36 @@ export function App() {
       return;
     }
 
+    const rawName = student.fullName.trim();
+    const hasPrefix = /^(นาย|นางสาว|นาง)\s*/.test(rawName);
+    const combinedFullName = titlePrefix && !hasPrefix ? `${titlePrefix} ${rawName}` : rawName;
+
+    if (!skipDirectoryCheck) {
+      // ตรวจสอบระดับชั้นและกลุ่มเรียนให้ตรงกับฐานข้อมูลรายชื่อนักเรียนทันที (0ms) ก่อนยิง Network
+      const matchedStudent = studentDirectory.find((s) => {
+        const dirName = `${s.first_name}${s.last_name}`.replace(/\s+/g, '');
+        const inputName = combinedFullName.replace(/\s+/g, '');
+        return dirName === inputName;
+      });
+      if (matchedStudent) {
+        const expectedGrade = (matchedStudent.level || '').replace(/^(ปวช\.|ปวส\.)(\d)/, '$1 $2').trim();
+        const expectedRoom = matchedStudent.group ? `กลุ่ม ${matchedStudent.group}` : '';
+        const gradeMismatch = expectedGrade && finalGrade !== expectedGrade;
+        const roomMismatch = expectedRoom && finalRoom !== expectedRoom;
+        if (gradeMismatch || roomMismatch) {
+          setRegisterErrorModal({
+            title: 'ข้อมูลระดับชั้นหรือกลุ่มเรียนไม่ตรงกับระบบ',
+            message: 'หากมีการย้ายกลุ่มหรือระดับชั้นจริง สามารถกดยืนยันเพื่อใช้ข้อมูลนี้ได้',
+            allowProceed: true,
+            studentName: combinedFullName,
+            expectedGrade,
+            expectedRoom,
+          });
+          return;
+        }
+      }
+    }
+
     const [shouldShuffleQuestions, shouldShuffleChoices] = await Promise.all([
       getShuffleQuestionsSetting(),
       getShuffleChoicesSetting(),
@@ -476,36 +506,6 @@ export function App() {
       }));
     }
     setQuizQuestions(prepared);
-
-    const rawName = student.fullName.trim();
-    const hasPrefix = /^(นาย|นางสาว|นาง)\s*/.test(rawName);
-    const combinedFullName = titlePrefix && !hasPrefix ? `${titlePrefix} ${rawName}` : rawName;
-
-    if (!skipDirectoryCheck) {
-      // ตรวจสอบระดับชั้นและกลุ่มเรียนให้ตรงกับฐานข้อมูลรายชื่อนักเรียน (ถ้ามีชื่ออยู่ในระบบ)
-      const matchedStudent = studentDirectory.find((s) => {
-        const dirName = `${s.first_name}${s.last_name}`.replace(/\s+/g, '');
-        const inputName = combinedFullName.replace(/\s+/g, '');
-        return dirName === inputName;
-      });
-      if (matchedStudent) {
-        const expectedGrade = (matchedStudent.level || '').replace(/^(ปวช\.|ปวส\.)(\d)/, '$1 $2').trim();
-        const expectedRoom = matchedStudent.group ? `กลุ่ม ${matchedStudent.group}` : '';
-        const gradeMismatch = expectedGrade && finalGrade !== expectedGrade;
-        const roomMismatch = expectedRoom && finalRoom !== expectedRoom;
-        if (gradeMismatch || roomMismatch) {
-          setRegisterErrorModal({
-            title: 'ข้อมูลระดับชั้นหรือกลุ่มเรียนไม่ตรงกับระบบ',
-            message: 'หากมีการย้ายกลุ่มหรือระดับชั้นจริง สามารถกดยืนยันเพื่อใช้ข้อมูลนี้ได้',
-            allowProceed: true,
-            studentName: combinedFullName,
-            expectedGrade,
-            expectedRoom,
-          });
-          return;
-        }
-      }
-    }
 
     // เข้าสู่โหมดเต็มจอหลังจากผ่านการตรวจสอบข้อมูลแล้วเท่านั้น (ข้ามเมื่ออยู่ในโหมดทดสอบ ?test=1)
     try {
