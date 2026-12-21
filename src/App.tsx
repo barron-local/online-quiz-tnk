@@ -535,13 +535,13 @@ export function App() {
       const currentQ = quizQuestions[currentIndex];
       if (currentQ && userAnswers[currentQ.id]) {
         const elapsedMs = Date.now() - questionEnteredAtRef.current;
-        if (elapsedMs < 1500) {
+        if (elapsedMs < 800) {
           fastAnswerCountRef.current += 1;
-          if (fastAnswerCountRef.current >= 3) {
+          if (fastAnswerCountRef.current >= 5) {
             logCheat(
               'system',
               'ตอบข้อสอบเร็วผิดปกติ (AI/Bot)',
-              'ตอบคำถามต่อเนื่องรวดเร็วเกินกว่าเวลาอ่านโจทย์ปกติ (< 1.5 วินาทีต่อข้อ)'
+              'ตอบคำถามต่อเนื่องรวดเร็วเกินกว่าเวลาอ่านโจทย์ปกติ (< 0.8 วินาทีต่อข้อ ติดต่อกัน 5 ข้อ)'
             );
             fastAnswerCountRef.current = 0;
           }
