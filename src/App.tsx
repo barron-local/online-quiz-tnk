@@ -925,7 +925,7 @@ export function App() {
             </div>
           </div>
 
-          <form onSubmit={handleStartQuiz}>
+          <form noValidate onSubmit={handleStartQuiz}>
             <div className="notion-properties">
               <div className="notion-property-row">
                 <div className="notion-property-label">
