@@ -50,7 +50,7 @@ export function App() {
     student_number?: number;
     status?: string;
   }
-  const [studentDirectory, setStudentDirectory] = useState<DirectoryStudent[]>(studentsFallback);
+  const [studentDirectory] = useState<DirectoryStudent[]>(studentsFallback);
   const [showSuggestions, setShowSuggestions] = useState(false);
   const [registerErrorModal, setRegisterErrorModal] = useState<{
     title: string;
@@ -413,18 +413,6 @@ export function App() {
   }, []);
 
   const validTeacherPin = import.meta.env.VITE_TEACHER_PIN || '1234';
-
-  // ดึงรายชื่อนักเรียนสำหรับ Auto-Suggest
-  useEffect(() => {
-    fetch('https://kruaoffy.base44.app/api/apps/6a0ad4824f769646582e846a/entities/Student')
-      .then((res) => (res.ok ? res.json() : []))
-      .then((data) => {
-        if (Array.isArray(data)) {
-          setStudentDirectory(data.filter((s) => s.first_name && s.last_name));
-        }
-      })
-      .catch(() => {});
-  }, []);
 
   const handleTeacherLogin = (e: React.FormEvent) => {
     e.preventDefault();
