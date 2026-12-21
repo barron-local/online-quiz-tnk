@@ -935,6 +935,8 @@ export function App() {
                 <div className="notion-property-value" style={{ position: 'relative' }}>
                   <div style={{ display: 'flex', gap: '8px' }}>
                     <select
+                      id="titlePrefix"
+                      name="titlePrefix"
                       className="notion-text-input"
                       style={{ width: 'auto', minWidth: '105px', flexShrink: 0, color: titlePrefix ? undefined : '#9b9a97' }}
                       value={titlePrefix}
@@ -947,6 +949,8 @@ export function App() {
                       <option value="นาง" style={{ color: '#37352f' }}>นาง</option>
                     </select>
                     <input
+                      id="fullName"
+                      name="fullName"
                       type="text"
                       className="notion-text-input"
                       placeholder="กรอกชื่อ - นามสกุล"
@@ -1069,6 +1073,8 @@ export function App() {
                 </div>
                 <div className="notion-property-value">
                   <input
+                    id="studentId"
+                    name="studentId"
                     type="text"
                     inputMode="numeric"
                     pattern="[0-9]*"
@@ -1110,6 +1116,8 @@ export function App() {
                 </div>
                 <div className="notion-property-value">
                   <select
+                    id="gradeLevel"
+                    name="gradeLevel"
                     className="notion-text-input"
                     value={student.gradeLevel}
                     onChange={(e) => setStudent({ ...student, gradeLevel: e.target.value })}
@@ -1124,6 +1132,8 @@ export function App() {
                   </select>
                   {student.gradeLevel === 'other' && (
                     <input
+                      id="fullName"
+                      name="fullName"
                       type="text"
                       className="notion-text-input"
                       style={{ marginTop: '8px' }}
@@ -1144,6 +1154,8 @@ export function App() {
                 </div>
                 <div className="notion-property-value">
                   <select
+                    id="room"
+                    name="room"
                     className="notion-text-input"
                     value={student.room}
                     onChange={(e) => setStudent({ ...student, room: e.target.value })}
@@ -1159,6 +1171,8 @@ export function App() {
                   </select>
                   {student.room === 'other' && (
                     <input
+                      id="fullName"
+                      name="fullName"
                       type="text"
                       className="notion-text-input"
                       style={{ marginTop: '8px' }}
